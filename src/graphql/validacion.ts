@@ -53,6 +53,8 @@ const esquemaContrasena = z.object({
   nueva: z.string().min(12).max(128),
 });
 
+const esquemaLimiteLista = z.number().int().min(1).max(50);
+
 function validar<T>(esquema: z.ZodType<T>, valor: unknown): T {
   try {
     return esquema.parse(valor);
@@ -96,4 +98,8 @@ export function validarProducto(valor: unknown): z.infer<typeof esquemaProducto>
 
 export function validarContrasena(valor: unknown): z.infer<typeof esquemaContrasena> {
   return validar(esquemaContrasena, valor);
+}
+
+export function validarLimiteLista(valor: number): number {
+  return validar(esquemaLimiteLista, valor);
 }

@@ -4,7 +4,7 @@ import * as pedidos from '../../services/pedidos.service';
 import { idPositivo } from '../../validacion';
 import { exigirRol } from '../autorizacion';
 import { estadoAGraphQL, estadoDesdeGraphQL } from '../estados';
-import { validarPedido } from '../validacion';
+import { validarLimiteLista, validarPedido } from '../validacion';
 import { crearMesaSource } from '../loaders';
 import type { PedidoSource } from '../tipos';
 
@@ -18,11 +18,12 @@ export const queryPedido: NonNullable<Resolvers['Query']> = {
   },
   pedidos: async (_parent, { mesaId, estado, limit }, contexto) => {
     exigirRol(contexto, rolesPersonal);
+    const limite = validarLimiteLista(limit);
     if (mesaId !== null && mesaId !== undefined && !idPositivo(mesaId)) {
       throw new GraphQLError('La mesa no es válida.', { extensions: { code: 'BAD_USER_INPUT' } });
     }
     const estadoPersistido = estado ? estadoDesdeGraphQL(estado) : null;
-    return pedidos.listar(mesaId ? String(mesaId) : undefined, limit, estadoPersistido);
+    return pedidos.listar(mesaId ? String(mesaId) : undefined, limite, estadoPersistido);
   },
 };
 
@@ -41,7 +42,8 @@ export const pedidoFields: NonNullable<Resolvers['Pedido']> = {
 export const mesaFields: NonNullable<Resolvers['Mesa']> = {
   pedidos: (mesa, { estado, limit }, contexto) => {
     exigirRol(contexto, rolesPersonal);
-    return contexto.loaders.pedidosPorMesa.load({ mesaId: mesa.numero, estado: estado ?? null, limit });
+    const limite = validarLimiteLista(limit);
+    return contexto.loaders.pedidosPorMesa.load({ mesaId: mesa.numero, estado: estado ?? null, limit: limite });
   },
 };
 

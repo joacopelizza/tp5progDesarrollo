@@ -5,6 +5,7 @@ import { authMutations, queryUsuario, usuarioFields } from './usuario';
 import { itemPedidoFields, mesaFields, pedidoFields, pedidoMutations, queryPedido } from './pedido';
 import { adminMutations, queryAdmin } from './admin';
 import { queryResenas, resenaFields, resenaMutations } from './resena';
+import { validarLimiteLista } from '../validacion';
 
 const tiposDominio: Record<string, TipoProductoDominio> = {
   EXPRESO: 'espresso',
@@ -19,11 +20,12 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
     Query: {
       ...queryUsuario,
       productos: async (_parent, { filtro, limit }) => {
+        const limite = validarLimiteLista(limit);
         const listado = await servicios.listar({
           tipo: filtro?.tipo ? tiposDominio[filtro.tipo] : undefined,
           variedad: filtro?.origen ?? undefined,
           q: filtro?.texto ?? undefined,
-          limit,
+          limit: limite,
         });
         return listado
           .filter((producto) => filtro?.precioMax == null || producto.precio <= filtro.precioMax);

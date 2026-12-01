@@ -2,10 +2,10 @@ import { GraphQLError } from 'graphql';
 import type { Resolvers } from '../generated';
 import * as comentarios from '../../services/comentarios.service';
 import { exigirRol } from '../autorizacion';
-import { validarResena } from '../validacion';
+import { validarLimiteLista, validarResena } from '../validacion';
 
 export const queryResenas: NonNullable<Resolvers['Query']> = {
-  resenas: (_parent, { limit }) => comentarios.listar(limit),
+  resenas: (_parent, { limit }) => comentarios.listar(validarLimiteLista(limit)),
 };
 
 export const resenaFields: NonNullable<Resolvers['Resena']> = {

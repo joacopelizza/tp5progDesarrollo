@@ -5,7 +5,7 @@ import * as usuarios from '../../services/usuarios.service';
 import * as reportes from '../../services/reportes.service';
 import * as catalogo from '../../services/catalogo.service';
 import { exigirRol } from '../autorizacion';
-import { validarCambioRol, validarContrasena, validarHost, validarProducto, validarRangoReporte } from '../validacion';
+import { validarCambioRol, validarContrasena, validarHost, validarLimiteLista, validarProducto, validarRangoReporte } from '../validacion';
 
 const rolesDominio: Record<RolGraphQL, 'admin' | 'barista' | 'mozo' | 'cliente'> = {
   [RolGraphQL.Admin]: 'admin',
@@ -18,7 +18,7 @@ const hostsPermitidos = new Set(['localhost', '127.0.0.1', 'proveedor.origen.com
 export const queryAdmin: NonNullable<Resolvers['Query']> = {
   usuarios: (_parent, { limit }, contexto) => {
     exigirRol(contexto, ['admin']);
-    return usuarios.listar(limit);
+    return usuarios.listar(validarLimiteLista(limit));
   },
   reportePorOrigen: (_parent, args, contexto) => {
     exigirRol(contexto, ['admin']);
