@@ -55,7 +55,7 @@ describe('Catálogo GraphQL', () => {
 
       assert.equal(resultado.body.kind, 'single');
       if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
-      assert.deepEqual(resultado.body.singleResult.data, {
+      assert.deepEqual(JSON.parse(JSON.stringify(resultado.body.singleResult.data)), {
         productos: [{ id: '5', tipo: 'EXPRESO', nombre: 'Expreso mediano Colombia', precio: 7360 }],
         producto: null,
       });
