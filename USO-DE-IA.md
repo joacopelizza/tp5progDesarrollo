@@ -12,6 +12,7 @@ Esta bitácora registra trabajo real realizado en esta rama. No se completaron s
 | Revisar los límites de ataques GraphQL | Pruebas de alias, profundidad, costo, batching, tamaño, introspección y autorización por campo | El verificador estático seguía buscando las rutas del TP4. Se actualizó para revisar resolvers y ruta de imágenes, y `check:security` volvió a 37/37. |
 | Limitar filas para evitar consultas con respuestas grandes | Casos CA-13 para pedidos, catálogo, relaciones, reseñas y usuarios | Las pruebas detectaron que algunos resolvers recortaban listas después de leer todas las filas. Se pasaron topes como parámetros SQL y se probó también el límite recibido por variables. |
 | Preparar datos repetibles para E2E | SDL `schema.test.graphql`, operaciones `resetear`/`sembrar` y configuración Playwright con base separada | Las mutaciones se exponen sólo con `NODE_ENV=test`; un test verifica que producción las rechaza. Los E2E están escritos, pero no ejecutados porque Docker no está disponible. |
+| Reforzar el límite de costo | Prueba con dos listas anidadas que excedían 12.000 unidades y consulta real de barra como caso permitido | El primer presupuesto bloqueaba también la cola de barra. La prueba reveló el falso positivo; ajusté el presupuesto documentado y mantuve el tope de campos sintácticos por separado. |
 
 ## TDD registrado
 

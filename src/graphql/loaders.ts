@@ -43,7 +43,12 @@ export function crearLoadersConConsulta(consulta: ConsultaGraphQL): LoadersGraph
     }),
     itemsPorPedido: new DataLoader(async (ids) => {
       const { rows } = await consulta<PedidoItem>(
-        'SELECT id, pedido_id, producto_id, cantidad, precio_unitario, NULL::text AS producto_nombre FROM pedido_items WHERE pedido_id = ANY($1::int[]) ORDER BY id',
+        `SELECT * FROM (
+           SELECT pedido_items.*, ROW_NUMBER() OVER (PARTITION BY pedido_id ORDER BY id) AS fila
+             FROM pedido_items WHERE pedido_id = ANY($1::int[])
+         ) AS items_lote
+         WHERE fila <= 20
+         ORDER BY id`,
         [Array.from(ids)]
       );
       const porPedido = new Map<number, PedidoItem[]>();

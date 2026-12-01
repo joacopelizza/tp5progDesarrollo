@@ -14,7 +14,7 @@
 - [ ] **T6 — Protecciones GraphQL (CA-11, CA-12, CA-13):** integración HTTP para
   producción, alias, profundidad, costo, batching y tamaño.
   - [x] Cada lista limita filas en SQL y valida límites recibidos por variables.
-  - [ ] Ponderar el costo por cardinalidad de listas y selecciones anidadas.
+  - [x] Ponderar el costo por cardinalidad de listas y selecciones anidadas.
 - [ ] **T7 — Frontend (CA-15, CA-16):** migrar consumidores al cliente único y
   probar la cola de barra.
 - [ ] **T8 — Entrega:** migrar funcionales y seguridad, E2E, codegen, Docker,
