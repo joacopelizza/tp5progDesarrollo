@@ -19,7 +19,14 @@ after(async () => {
 
 describe('Mutaciones de sesión GraphQL', () => {
   it('CA-8: login establece cookie HttpOnly y esa cookie permite consultar yo', async () => {
-    const usuario = { id: 42, username: 'barista_demo', rol: 'barista' as const, nombre: 'Barista' };
+    const usuario = {
+      id: 42,
+      username: 'barista_demo',
+      password: 'hash-de-prueba',
+      rol: 'barista' as const,
+      nombre: 'Barista',
+      creado_en: new Date('2026-01-01T12:00:00.000Z'),
+    };
     let cookie: string | undefined;
     let opcionesCookie: Record<string, unknown> | undefined;
     const respuestaHttp = {

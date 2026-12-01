@@ -22,16 +22,20 @@ export const usuarioFields: NonNullable<Resolvers['Usuario']> = {
   rol: (usuario) => rolesGraphQL[usuario.rol],
 };
 
-export const authMutations: NonNullable<Resolvers['Mutation']> = {
+export function crearAuthMutations(
+  servicio: Pick<typeof usuarios, 'autenticar'> = usuarios,
+  limitador: Pick<typeof limitadorLogin, 'registrar'> = limitadorLogin
+): NonNullable<Resolvers['Mutation']> {
+  return {
   login: async (_parent, args, contexto) => {
     const entrada = validarLogin(args);
     const clave = contexto.request.ip ?? contexto.request.socket.remoteAddress ?? 'desconocido';
-    if (!limitadorLogin.registrar(clave)) {
+    if (!limitador.registrar(clave)) {
       throw new GraphQLError('Demasiados intentos. Esperá antes de volver a intentar.', {
         extensions: { code: 'TOO_MANY_REQUESTS' },
       });
     }
-    const usuario = await usuarios.autenticar(entrada.usuario, entrada.contrasena);
+    const usuario = await servicio.autenticar(entrada.usuario, entrada.contrasena);
     if (!usuario) {
       throw new GraphQLError('Usuario o contraseña incorrectos.', {
         extensions: { code: 'UNAUTHENTICATED' },
@@ -55,4 +59,7 @@ export const authMutations: NonNullable<Resolvers['Mutation']> = {
     });
     return true;
   },
-};
+  };
+}
+
+export const authMutations = crearAuthMutations();
