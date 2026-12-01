@@ -4,6 +4,11 @@ import { calcularPrecio } from '../catalogo';
 import type { Pedido, PedidoItem, Producto, ProductoConPrecio } from '../tipos';
 import type { EstadoPedido } from './generated';
 import type { MesaSource } from './tipos';
+import type { QueryResult, QueryResultRow } from 'pg';
+
+export interface ConsultaGraphQL {
+  <T extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]): Promise<QueryResult<T>>;
+}
 
 export interface ClavePedidosMesa {
   mesaId: number;
@@ -26,14 +31,18 @@ const estadoDominio: Record<EstadoPedido, string> = {
 };
 
 export function crearLoaders(): LoadersGraphQL {
+  return crearLoadersConConsulta(db.query);
+}
+
+export function crearLoadersConConsulta(consulta: ConsultaGraphQL): LoadersGraphQL {
   return {
     productoPorId: new DataLoader(async (ids) => {
-      const { rows } = await db.query<Producto>('SELECT * FROM productos WHERE id = ANY($1::int[])', [Array.from(ids)]);
+      const { rows } = await consulta<Producto>('SELECT * FROM productos WHERE id = ANY($1::int[])', [Array.from(ids)]);
       const porId = new Map(rows.map((producto) => [producto.id, { ...producto, precio: calcularPrecio(producto) }]));
       return ids.map((id) => porId.get(id) ?? null);
     }),
     itemsPorPedido: new DataLoader(async (ids) => {
-      const { rows } = await db.query<PedidoItem>(
+      const { rows } = await consulta<PedidoItem>(
         'SELECT id, pedido_id, producto_id, cantidad, precio_unitario, NULL::text AS producto_nombre FROM pedido_items WHERE pedido_id = ANY($1::int[]) ORDER BY id',
         [Array.from(ids)]
       );
@@ -44,7 +53,7 @@ export function crearLoaders(): LoadersGraphQL {
     }),
     pedidosPorMesa: new DataLoader(async (claves) => {
       const mesas = [...new Set(claves.map(({ mesaId }) => String(mesaId)))];
-      const { rows } = await db.query<Pedido>('SELECT * FROM pedidos WHERE mesa = ANY($1::text[]) ORDER BY id DESC', [mesas]);
+      const { rows } = await consulta<Pedido>('SELECT * FROM pedidos WHERE mesa = ANY($1::text[]) ORDER BY id DESC', [mesas]);
       return claves.map(({ mesaId, estado, limit }) => {
         const estadoBuscado = estado ? estadoDominio[estado] : null;
         return rows
