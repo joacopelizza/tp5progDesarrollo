@@ -2,6 +2,7 @@
 import { calcularPrecio } from '../catalogo';
 import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 import { crearErrorHttp, idPositivo, textoDentroDeRango, valoresValidos } from '../validacion';
+import { transicionPedidoValida } from '../estados-pedido';
 
 
 /** Un renglÃ³n del pedido, tal como llega en el cuerpo de la peticiÃ³n. */
@@ -12,7 +13,7 @@ export interface ItemPedido {
 
 /** Pedido nuevo, tal como llega en el cuerpo de la peticiÃ³n. */
 export interface NuevoPedido {
-  mesa: string;
+  mesa: string | null;
   cliente: string;
   items: ItemPedido[];
 }
@@ -38,7 +39,7 @@ type Id = number | string;
  * Total = suma de calcularPrecio(producto) x cantidad
  */
 export async function crear({ mesa, cliente, items }: NuevoPedido): Promise<PedidoConItems | null> {
-  if (!mesaValida(mesa) || !textoDentroDeRango(cliente, 2, 40)) {
+  if ((mesa !== null && !mesaValida(mesa)) || !textoDentroDeRango(cliente, 2, 40)) {
     throw crearErrorHttp(400, 'Los datos del pedido no son vÃ¡lidos.');
   }
   if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
@@ -50,7 +51,7 @@ export async function crear({ mesa, cliente, items }: NuevoPedido): Promise<Pedi
   for (const item of items) {
     const productoId = idPositivo(item && item.productoId);
     const cantidad = item && item.cantidad;
-    if (!productoId || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > 99) {
+    if (!productoId || !Number.isInteger(cantidad) || cantidad < 1 || cantidad > 20) {
       throw crearErrorHttp(400, 'El producto o la cantidad no son vÃ¡lidos.');
     }
 
@@ -148,4 +149,24 @@ export async function cambiarEstado(id: Id, estado: string): Promise<Pedido | nu
     [estado, id]
   );
   return rows[0] || null;
+}
+
+/** Cambia un estado sólo si sigue la secuencia permitida por el dominio. */
+export async function cambiarEstadoConTransicion(id: Id, estado: string): Promise<Pedido | null> {
+  const idNumerico = idPositivo(id);
+  if (!idNumerico || !(valoresValidos.estadosPedido as readonly string[]).includes(estado) && estado !== 'cancelado') {
+    throw crearErrorHttp(400, 'El estado del pedido no es válido.');
+  }
+  const { rows: actuales } = await db.query<Pedido>('SELECT * FROM pedidos WHERE id = $1', [idNumerico]);
+  const actual = actuales[0];
+  if (!actual) return null;
+  if (!transicionPedidoValida(actual.estado, estado)) {
+    throw crearErrorHttp(400, 'La transición de estado no es válida.');
+  }
+  const { rows } = await db.query<Pedido>(
+    'UPDATE pedidos SET estado = $1 WHERE id = $2 AND estado = $3 RETURNING *',
+    [estado, idNumerico, actual.estado]
+  );
+  if (!rows[0]) throw crearErrorHttp(400, 'La transición de estado no es válida.');
+  return rows[0];
 }

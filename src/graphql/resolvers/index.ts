@@ -2,6 +2,7 @@ import { TipoProducto as TipoProductoGraphQL, type Resolvers } from '../generate
 import * as catalogo from '../../services/catalogo.service';
 import type { TipoProducto as TipoProductoDominio } from '../../tipos';
 import { queryUsuario, usuarioFields } from './usuario';
+import { itemPedidoFields, mesaFields, pedidoFields, pedidoMutations, queryPedido } from './pedido';
 
 const tiposDominio: Record<string, TipoProductoDominio> = {
   EXPRESO: 'espresso',
@@ -46,7 +47,21 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
   };
 }
 
-export const resolvers: Resolvers = crearResolvers();
+const resolversCatalogo = crearResolvers();
+
+export const resolvers: Resolvers = {
+  ...resolversCatalogo,
+  Query: {
+    ...resolversCatalogo.Query,
+    ...queryUsuario,
+    ...queryPedido,
+  },
+  Mutation: { ...pedidoMutations },
+  ItemPedido: itemPedidoFields,
+  Mesa: mesaFields,
+  Pedido: pedidoFields,
+  Usuario: usuarioFields,
+};
 
 const descripcionesOrigen: Record<string, string> = {
   Brasil: 'Perfil dulce y equilibrado, con notas de chocolate.',

@@ -1,4 +1,4 @@
-import type { Comentario, Pedido, PedidoItem, ProductoConPrecio, UsuarioSesion } from '../tipos';
+import type { Comentario, Pedido, PedidoConItems, PedidoItem, ProductoConPrecio, UsuarioSesion } from '../tipos';
 
 export interface ItemPedidoSource extends PedidoItem {}
 
@@ -19,6 +19,6 @@ export interface VariedadSource {
 }
 
 export type ProductoSource = ProductoConPrecio;
-export type PedidoSource = Pedido;
+export type PedidoSource = Pedido | PedidoConItems;
 export type UsuarioSource = UsuarioSesion;
 export type ResenaSource = Comentario;

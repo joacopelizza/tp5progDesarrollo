@@ -3,7 +3,7 @@ import type { ErrorHttp } from './tipos';
 export const valoresValidos = {
   tiposProducto: ['espresso', 'filtrado', 'pasteleria'],
   variedades: ['Brasil', 'Colombia', 'Etiopía'],
-  estadosPedido: ['abierto', 'preparando', 'listo', 'entregado'],
+  estadosPedido: ['abierto', 'preparando', 'listo', 'entregado', 'cancelado'],
   roles: ['admin', 'barista', 'mozo', 'cliente'],
   extensionesImagen: ['.png', '.jpg', '.jpeg', '.webp'],
 } as const;

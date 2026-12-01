@@ -1,4 +1,7 @@
 import { EstadoPedido as EstadoPedidoGraphQL } from './generated';
+import { transicionPedidoValida } from '../estados-pedido';
+
+export { transicionPedidoValida } from '../estados-pedido';
 
 export type EstadoPedidoInterno = 'abierto' | 'preparando' | 'listo' | 'entregado' | 'cancelado';
 
@@ -18,14 +21,6 @@ const aGraphQL: Record<EstadoPedidoInterno, EstadoPedidoGraphQL> = {
   cancelado: EstadoPedidoGraphQL.Cancelado,
 };
 
-const transiciones: Record<EstadoPedidoInterno, readonly EstadoPedidoInterno[]> = {
-  abierto: ['preparando', 'cancelado'],
-  preparando: ['listo'],
-  listo: ['entregado'],
-  entregado: [],
-  cancelado: [],
-};
-
 export function estadoDesdeGraphQL(estado: EstadoPedidoGraphQL): EstadoPedidoInterno {
   return desdeGraphQL[estado];
 }
@@ -35,6 +30,3 @@ export function estadoAGraphQL(estado: string): EstadoPedidoGraphQL {
   throw new Error('El pedido tiene un estado desconocido.');
 }
 
-export function transicionPedidoValida(actual: string, siguiente: string): boolean {
-  return actual in transiciones && transiciones[actual as EstadoPedidoInterno].includes(siguiente as EstadoPedidoInterno);
-}
