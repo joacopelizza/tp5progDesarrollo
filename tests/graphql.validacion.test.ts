@@ -20,6 +20,16 @@ describe('Validaciones de entrada GraphQL', () => {
     });
   });
 
+  it('CA-4: rechaza una mesa fuera del rango permitido con BAD_USER_INPUT', () => {
+    assert.throws(() => validarPedido({
+      mesaId: 41,
+      items: [{ productoId: '5', cantidad: 1 }],
+    }), (error: unknown) => {
+      return error instanceof Error && 'extensions' in error &&
+        (error.extensions as { code?: string }).code === 'BAD_USER_INPUT';
+    });
+  });
+
   it('CA-7: acepta reseñas válidas y limita texto a 500 caracteres', () => {
     assert.deepEqual(validarResena({ texto: 'Muy rico', puntaje: 5 }), { texto: 'Muy rico', puntaje: 5 });
     assert.throws(() => validarResena({ texto: 'x'.repeat(501), puntaje: 5 }));

@@ -70,6 +70,28 @@ describe('Pedidos como operaciones GraphQL', () => {
     });
   });
 
+  it('CA-4: permite crear un pedido para retirar en la barra sin mesa', async () => {
+    let mesaServicio: string | null | undefined;
+    const servidor = await iniciarServidor({
+      ...operaciones,
+      crear: async (entrada) => {
+        mesaServicio = entrada.mesa;
+        return { ...pedidoGuardado, mesa: null };
+      },
+    });
+    const resultado = await servidor.executeOperation({
+      query: 'mutation PedidoParaRetirar($input: NuevoPedidoInput!) { crearPedido(input: $input) { id mesa { numero } } }',
+      variables: { input: { items: [{ productoId: '5', cantidad: 1 }] } },
+    }, { contextValue: contexto(null) });
+
+    assert.equal(resultado.body.kind, 'single');
+    if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
+    assert.deepEqual(JSON.parse(JSON.stringify(resultado.body.singleResult.data)), {
+      crearPedido: { id: '42', mesa: null },
+    });
+    assert.equal(mesaServicio, null);
+  });
+
   it('CA-4: convierte producto inexistente a BAD_USER_INPUT', async () => {
     const error = Object.assign(new Error('Producto no encontrado.'), { status: 404 });
     const servidor = await iniciarServidor({
