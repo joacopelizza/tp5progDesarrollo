@@ -76,6 +76,7 @@ describe('DataLoader GraphQL', () => {
       assert.equal(resultado.body.singleResult.errors, undefined);
       assert.equal(consultas.length, 2);
       assert.ok(consultas[0]?.includes('pedido_items'));
+      assert.match(consultas[0] ?? '', /fila <= 20/);
       assert.ok(consultas[1]?.includes('productos'));
     } finally {
       await servidor.stop();
