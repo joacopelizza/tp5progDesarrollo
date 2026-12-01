@@ -61,6 +61,7 @@ test('barista ve un pedido y lo avanza a LISTO', async ({ page, request }) => {
   await tarjeta.getByRole('button', { name: 'Empezar preparación' }).click();
   await expect(tarjeta).toContainText('EN_PREPARACION');
   await tarjeta.getByRole('button', { name: 'Marcar listo' }).click();
+  await expect(tarjeta).toHaveCount(0);
   const estado = await request.post('/graphql', {
     data: { query: OPERACIONES.estadoPedido, variables: { id: pedidoId } },
   });
