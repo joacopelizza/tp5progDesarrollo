@@ -103,3 +103,9 @@ export function validarContrasena(valor: unknown): z.infer<typeof esquemaContras
 export function validarLimiteLista(valor: number): number {
   return validar(esquemaLimiteLista, valor);
 }
+
+export function validarNoCambiarPropioRol(usuarioActualId: number, usuarioObjetivoId: string): void {
+  if (Number(usuarioObjetivoId) === usuarioActualId) {
+    throw new GraphQLError('No podés cambiar tu propio rol.', { extensions: { code: 'FORBIDDEN' } });
+  }
+}

@@ -5,7 +5,7 @@ import * as usuarios from '../../services/usuarios.service';
 import * as reportes from '../../services/reportes.service';
 import * as catalogo from '../../services/catalogo.service';
 import { exigirRol } from '../autorizacion';
-import { validarCambioRol, validarContrasena, validarHost, validarLimiteLista, validarProducto, validarRangoReporte } from '../validacion';
+import { validarCambioRol, validarContrasena, validarHost, validarLimiteLista, validarNoCambiarPropioRol, validarProducto, validarRangoReporte } from '../validacion';
 
 const rolesDominio: Record<RolGraphQL, 'admin' | 'barista' | 'mozo' | 'cliente'> = {
   [RolGraphQL.Admin]: 'admin',
@@ -29,11 +29,9 @@ export const queryAdmin: NonNullable<Resolvers['Query']> = {
 
 export const adminMutations: NonNullable<Resolvers['Mutation']> = {
   cambiarRol: async (_parent, args, contexto) => {
-    exigirRol(contexto, ['admin']);
+    const usuarioActual = exigirRol(contexto, ['admin']);
     const entrada = validarCambioRol(args);
-    if (Number(entrada.usuarioId) === contexto.usuario?.id) {
-      throw new GraphQLError('No podés cambiar tu propio rol.', { extensions: { code: 'FORBIDDEN' } });
-    }
+    validarNoCambiarPropioRol(usuarioActual.id, entrada.usuarioId);
     const usuario = await usuarios.actualizar(entrada.usuarioId, { rol: rolesDominio[entrada.rol] });
     if (!usuario) throw new GraphQLError('Usuario no encontrado.', { extensions: { code: 'NOT_FOUND' } });
     return usuario;
