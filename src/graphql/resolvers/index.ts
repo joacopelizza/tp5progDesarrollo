@@ -23,10 +23,10 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
           tipo: filtro?.tipo ? tiposDominio[filtro.tipo] : undefined,
           variedad: filtro?.origen ?? undefined,
           q: filtro?.texto ?? undefined,
+          limit,
         });
         return listado
-          .filter((producto) => filtro?.precioMax == null || producto.precio <= filtro.precioMax)
-          .slice(0, Math.min(Math.max(limit, 1), 50));
+          .filter((producto) => filtro?.precioMax == null || producto.precio <= filtro.precioMax);
       },
       producto: async (_parent, { id }) => {
         return servicios.obtener(id);

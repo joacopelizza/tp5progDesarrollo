@@ -53,7 +53,16 @@ export function crearLoadersConConsulta(consulta: ConsultaGraphQL): LoadersGraph
     }),
     pedidosPorMesa: new DataLoader(async (claves) => {
       const mesas = [...new Set(claves.map(({ mesaId }) => String(mesaId)))];
-      const { rows } = await consulta<Pedido>('SELECT * FROM pedidos WHERE mesa = ANY($1::text[]) ORDER BY id DESC', [mesas]);
+      const limiteMaximo = Math.max(...claves.map(({ limit }) => Math.min(Math.max(limit, 1), 50)));
+      const { rows } = await consulta<Pedido>(
+        `SELECT * FROM (
+           SELECT pedidos.*, ROW_NUMBER() OVER (PARTITION BY mesa, estado ORDER BY id DESC) AS fila
+             FROM pedidos WHERE mesa = ANY($1::text[])
+         ) AS pedidos_lote
+         WHERE fila <= $2
+         ORDER BY id DESC`,
+        [mesas, limiteMaximo]
+      );
       return claves.map(({ mesaId, estado, limit }) => {
         const estadoBuscado = estado ? estadoDominio[estado] : null;
         return rows

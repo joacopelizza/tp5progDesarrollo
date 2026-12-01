@@ -1,5 +1,6 @@
 ﻿import * as db from '../db';
 import { calcularPrecio } from '../catalogo';
+import type { QueryResult, QueryResultRow } from 'pg';
 import type { DatosProducto, Producto, ProductoConPrecio } from '../tipos';
 import { crearErrorHttp, textoDentroDeRango, valoresValidos } from '../validacion';
 
@@ -8,6 +9,11 @@ export interface FiltrosCatalogo {
   tipo?: string;
   variedad?: string;
   q?: string;
+  limit?: number;
+}
+
+export interface ConsultaListaCatalogo {
+  <T extends QueryResultRow = QueryResultRow>(sql: string, parametros?: unknown[]): Promise<QueryResult<T>>;
 }
 
 /** Datos que manda el panel de administraciÃ³n al crear o editar. */
@@ -31,7 +37,14 @@ type Id = number | string;
 
 /** Lista productos aplicando los filtros del menÃº. */
 export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoConPrecio[]> {
-  const { tipo, variedad, q } = filtros;
+  return listarConConsulta(db.query, filtros);
+}
+
+export async function listarConConsulta(
+  consulta: ConsultaListaCatalogo,
+  filtros: FiltrosCatalogo = {}
+): Promise<ProductoConPrecio[]> {
+  const { tipo, variedad, q, limit = 50 } = filtros;
 
   if (tipo && !valoresValidos.tiposProducto.includes(tipo as (typeof valoresValidos.tiposProducto)[number])) {
     throw crearErrorHttp(400, 'El tipo de producto no es vÃ¡lido.');
@@ -58,8 +71,10 @@ export async function listar(filtros: FiltrosCatalogo = {}): Promise<ProductoCon
     sql += ' AND (nombre ILIKE $' + parametros.length + ' OR descripcion ILIKE $' + parametros.length + ')';
   }
   sql += ' ORDER BY tipo, variedad NULLS FIRST, id';
+  parametros.push(Number.isSafeInteger(limit) ? Math.min(Math.max(limit, 1), 50) : 50);
+  sql += ` LIMIT $${parametros.length}`;
 
-  const { rows } = await db.query<Producto>(sql, parametros);
+  const { rows } = await consulta<Producto>(sql, parametros);
 
 
   return rows.map((p) => ({ ...p, precio: calcularPrecio(p) }));
