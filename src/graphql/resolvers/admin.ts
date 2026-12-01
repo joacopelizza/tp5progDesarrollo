@@ -16,9 +16,9 @@ const rolesDominio: Record<RolGraphQL, 'admin' | 'barista' | 'mozo' | 'cliente'>
 const hostsPermitidos = new Set(['localhost', '127.0.0.1', 'proveedor.origen.com']);
 
 export const queryAdmin: NonNullable<Resolvers['Query']> = {
-  usuarios: (_parent, _args, contexto) => {
+  usuarios: (_parent, { limit }, contexto) => {
     exigirRol(contexto, ['admin']);
-    return usuarios.listar();
+    return usuarios.listar(limit);
   },
   reportePorOrigen: (_parent, args, contexto) => {
     exigirRol(contexto, ['admin']);

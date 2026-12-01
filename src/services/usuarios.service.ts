@@ -1,8 +1,13 @@
 import * as db from '../db';
 import bcrypt from 'bcryptjs';
+import type { QueryResult, QueryResultRow } from 'pg';
 import type { Usuario, UsuarioSesion } from '../tipos';
 
 type UsuarioPublico = Omit<Usuario, 'password'>;
+
+export interface ConsultaListaUsuarios {
+  <T extends QueryResultRow = QueryResultRow>(sql: string, parametros?: unknown[]): Promise<QueryResult<T>>;
+}
 
 // La comparación ficticia iguala el trabajo bcrypt cuando la cuenta no existe.
 const HASH_BCRYPT_FICTICIO = bcrypt.hashSync('credencial-ficticia-no-utilizable', 12);
@@ -42,9 +47,15 @@ export async function autenticar(username: string, password: string): Promise<Us
 }
 
 /** Lista todos los usuarios (para el panel de administración). */
-export async function listar(): Promise<UsuarioPublico[]> {
-  const { rows } = await db.query<UsuarioPublico>(
-    'SELECT id, username, rol, nombre, creado_en FROM usuarios ORDER BY id'
+export async function listar(limite = 50): Promise<UsuarioPublico[]> {
+  return listarConConsulta(db.query, limite);
+}
+
+export async function listarConConsulta(consulta: ConsultaListaUsuarios, limite = 50): Promise<UsuarioPublico[]> {
+  const limit = Number.isSafeInteger(limite) ? Math.min(Math.max(limite, 1), 50) : 50;
+  const { rows } = await consulta<UsuarioPublico>(
+    'SELECT id, username, rol, nombre, creado_en FROM usuarios ORDER BY id LIMIT $1',
+    [limit]
   );
   return rows;
 }
