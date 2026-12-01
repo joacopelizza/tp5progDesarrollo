@@ -6,14 +6,14 @@
   permisos y máquina de estados; adaptar o extender servicios.
 - [ ] **T3 — Reseñas y sesión (CA-7, CA-8):** pruebas de sesión, login genérico,
   validación y persistencia.
-  - [ ] Login exitoso establece cookie y dos fallos distintos muestran el mismo error.
+  - [x] Login exitoso establece cookie y dos fallos distintos muestran el mismo error.
 - [ ] **T4 — Administración (CA-9):** tests de rol, cambio propio de rol y lista
   blanca de conexión.
 - [ ] **T5 — Cargas de relaciones (CA-10, CA-14):** tests DataLoader y autorización
   por campo.
 - [ ] **T6 — Protecciones GraphQL (CA-11, CA-12, CA-13):** integración HTTP para
   producción, alias, profundidad, costo, batching y tamaño.
-  - [ ] Cada lista limita filas en SQL, no sólo en memoria.
+  - [x] Cada lista limita filas en SQL y valida límites recibidos por variables.
 - [ ] **T7 — Frontend (CA-15, CA-16):** migrar consumidores al cliente único y
   probar la cola de barra.
 - [ ] **T8 — Entrega:** migrar funcionales y seguridad, E2E, codegen, Docker,

@@ -9,7 +9,7 @@
     "dev": "node --import tsx --watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 tests/graphql.*.test.ts",
-    "test:seguridad": "node --import tsx --test --test-concurrency=1 tests/graphql.seguridad.test.ts tests/graphql.seguridad-http.test.ts tests/graphql.produccion.test.ts tests/graphql.campo-sensible.test.ts tests/graphql.limiter.test.ts tests/graphql.autorizacion.test.ts",
+    "test:seguridad": "node --import tsx --test --test-concurrency=1 tests/graphql.seguridad.test.ts tests/graphql.seguridad-http.test.ts tests/graphql.produccion.test.ts tests/graphql.campo-sensible.test.ts tests/graphql.limiter.test.ts tests/graphql.autorizacion.test.ts tests/graphql.login.test.ts tests/graphql.paginas.test.ts",
     "test:todo": "node --import tsx --test --test-concurrency=1 \"tests/*.test.ts\"",
     "check:security": "node --import tsx scripts/check-security.ts",
     "codegen": "graphql-codegen --config codegen.ts"
