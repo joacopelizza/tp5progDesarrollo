@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { QueryResult, QueryResultRow } from 'pg';
 import { listarConConsulta, type ConsultaListaPedidos } from '../src/services/pedidos.service';
+import { crearLoadersConConsulta, type ConsultaGraphQL } from '../src/graphql/loaders';
 
 describe('Listas GraphQL acotadas en SQL', () => {
   it('CA-13: aplica el máximo de 50 en SQL con parámetros', async () => {
@@ -29,5 +30,20 @@ describe('Listas GraphQL acotadas en SQL', () => {
     assert.ok(consultaRealizada?.sql.includes('mesa = $1'));
     assert.ok(consultaRealizada?.sql.endsWith('LIMIT $2'));
     assert.deepEqual(consultaRealizada?.parametros, ['4', 20]);
+  });
+
+  it('CA-13: acota en SQL los pedidos cargados desde Mesa.pedidos', async () => {
+    let consultaRealizada: { sql: string; parametros: unknown[] } | undefined;
+    const consulta: ConsultaGraphQL = async <T extends QueryResultRow>(sql: string, parametros: unknown[] = []): Promise<QueryResult<T>> => {
+      consultaRealizada = { sql, parametros };
+      return { command: 'SELECT', rowCount: 0, oid: 0, fields: [], rows: [] };
+    };
+    const loaders = crearLoadersConConsulta(consulta);
+
+    await loaders.pedidosPorMesa.load({ mesaId: 4, estado: null, limit: 12 });
+
+    assert.match(consultaRealizada?.sql ?? '', /ROW_NUMBER\(\) OVER/i);
+    assert.match(consultaRealizada?.sql ?? '', /fila <= \$2/);
+    assert.deepEqual(consultaRealizada?.parametros, [['4'], 12]);
   });
 });
