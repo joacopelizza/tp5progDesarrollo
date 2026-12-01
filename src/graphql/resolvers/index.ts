@@ -1,8 +1,10 @@
 import { TipoProducto as TipoProductoGraphQL, type Resolvers } from '../generated';
 import * as catalogo from '../../services/catalogo.service';
 import type { TipoProducto as TipoProductoDominio } from '../../tipos';
-import { queryUsuario, usuarioFields } from './usuario';
+import { authMutations, queryUsuario, usuarioFields } from './usuario';
 import { itemPedidoFields, mesaFields, pedidoFields, pedidoMutations, queryPedido } from './pedido';
+import { adminMutations, queryAdmin } from './admin';
+import { queryResenas, resenaFields, resenaMutations } from './resena';
 
 const tiposDominio: Record<string, TipoProductoDominio> = {
   EXPRESO: 'espresso',
@@ -55,11 +57,14 @@ export const resolvers: Resolvers = {
     ...resolversCatalogo.Query,
     ...queryUsuario,
     ...queryPedido,
+    ...queryAdmin,
+    ...queryResenas,
   },
-  Mutation: { ...pedidoMutations },
+  Mutation: { ...authMutations, ...pedidoMutations, ...resenaMutations, ...adminMutations },
   ItemPedido: itemPedidoFields,
   Mesa: mesaFields,
   Pedido: pedidoFields,
+  Resena: resenaFields,
   Usuario: usuarioFields,
 };
 

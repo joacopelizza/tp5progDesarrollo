@@ -22,6 +22,12 @@ export interface VentaPorVariedad {
   total: Numerico;
 }
 
+export interface ReportePorOrigen {
+  origen: string;
+  unidades: number;
+  facturado: number;
+}
+
 
 /**
  * Servicio de reportes.
@@ -89,6 +95,28 @@ export async function ventasPorVariedad(variedad: string): Promise<VentaPorVarie
 
   const { rows } = await db.query<VentaPorVariedad>(sql, [variedad]);
   return rows;
+}
+
+/** Agrupa unidades y facturación por origen dentro de un rango opcional. */
+export async function reportePorOrigen(desde: string | null, hasta: string | null): Promise<ReportePorOrigen[]> {
+  const { rows } = await db.query<{ origen: string; unidades: Numerico; facturado: Numerico }>(
+    `SELECT pr.variedad AS origen, SUM(pi.cantidad) AS unidades,
+            SUM(pi.cantidad * pi.precio_unitario) AS facturado
+       FROM pedido_items pi
+       JOIN productos pr ON pr.id = pi.producto_id
+       JOIN pedidos pe ON pe.id = pi.pedido_id
+      WHERE pr.variedad IS NOT NULL
+        AND ($1::timestamptz IS NULL OR pe.creado_en >= $1::timestamptz)
+        AND ($2::timestamptz IS NULL OR pe.creado_en <= $2::timestamptz)
+      GROUP BY pr.variedad
+      ORDER BY pr.variedad`,
+    [desde, hasta]
+  );
+  return rows.map((fila) => ({
+    origen: fila.origen,
+    unidades: Number(fila.unidades),
+    facturado: Number(fila.facturado),
+  }));
 }
 
 /** Ticket promedio por pedido. */

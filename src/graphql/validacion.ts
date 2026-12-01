@@ -17,6 +17,27 @@ const esquemaResena = z.object({
   puntaje: z.number().int().min(1).max(5),
 });
 
+const esquemaLogin = z.object({
+  usuario: z.string().min(1).max(80),
+  contrasena: z.string().min(1).max(128),
+});
+
+const esquemaCambioRol = z.object({
+  usuarioId: z.string().regex(/^[1-9]\d{0,9}$/),
+  rol: z.enum(['ADMIN', 'BARISTA', 'MOZO', 'CLIENTE']),
+});
+
+const esquemaHost = z.object({
+  host: z.enum(['localhost', '127.0.0.1', 'proveedor.origen.com']),
+});
+
+const esquemaReporte = z.object({
+  desde: z.string().datetime({ offset: true }).nullable().optional(),
+  hasta: z.string().datetime({ offset: true }).nullable().optional(),
+}).refine((rango) => !rango.desde || !rango.hasta || rango.desde <= rango.hasta, {
+  message: 'El inicio debe ser anterior al fin del reporte.',
+});
+
 function validar<T>(esquema: z.ZodType<T>, valor: unknown): T {
   try {
     return esquema.parse(valor);
@@ -36,4 +57,20 @@ export function validarPedido(valor: unknown): z.infer<typeof esquemaPedido> {
 
 export function validarResena(valor: unknown): z.infer<typeof esquemaResena> {
   return validar(esquemaResena, valor);
+}
+
+export function validarLogin(valor: unknown): z.infer<typeof esquemaLogin> {
+  return validar(esquemaLogin, valor);
+}
+
+export function validarCambioRol(valor: unknown): z.infer<typeof esquemaCambioRol> {
+  return validar(esquemaCambioRol, valor);
+}
+
+export function validarHost(valor: unknown): z.infer<typeof esquemaHost> {
+  return validar(esquemaHost, valor);
+}
+
+export function validarRangoReporte(valor: unknown): z.infer<typeof esquemaReporte> {
+  return validar(esquemaReporte, valor);
 }

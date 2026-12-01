@@ -1,4 +1,9 @@
 import { Rol as RolGraphQL, type Resolvers } from '../generated';
+import { GraphQLError } from 'graphql';
+import * as usuarios from '../../services/usuarios.service';
+import { crearSesion, destruirSesion } from '../../middleware/sesion';
+import { limitadorLogin } from '../limitador-login';
+import { validarLogin } from '../validacion';
 
 const rolesGraphQL: Record<string, RolGraphQL> = {
   admin: RolGraphQL.Admin,
@@ -15,4 +20,39 @@ export const usuarioFields: NonNullable<Resolvers['Usuario']> = {
   id: (usuario) => String(usuario.id),
   usuario: (usuario) => usuario.username,
   rol: (usuario) => rolesGraphQL[usuario.rol],
+};
+
+export const authMutations: NonNullable<Resolvers['Mutation']> = {
+  login: async (_parent, args, contexto) => {
+    const entrada = validarLogin(args);
+    const clave = contexto.request.ip ?? contexto.request.socket.remoteAddress ?? 'desconocido';
+    if (!limitadorLogin.registrar(clave)) {
+      throw new GraphQLError('Demasiados intentos. Esperá antes de volver a intentar.', {
+        extensions: { code: 'TOO_MANY_REQUESTS' },
+      });
+    }
+    const usuario = await usuarios.autenticar(entrada.usuario, entrada.contrasena);
+    if (!usuario) {
+      throw new GraphQLError('Usuario o contraseña incorrectos.', {
+        extensions: { code: 'UNAUTHENTICATED' },
+      });
+    }
+    const sesion = {
+      id: usuario.id,
+      username: usuario.username,
+      rol: usuario.rol,
+      nombre: usuario.nombre,
+    };
+    crearSesion(contexto.request, contexto.response, sesion);
+    return sesion;
+  },
+  logout: (_parent, _args, contexto) => {
+    destruirSesion(contexto.request);
+    contexto.response.clearCookie('sid', {
+      path: '/', httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+    });
+    return true;
+  },
 };

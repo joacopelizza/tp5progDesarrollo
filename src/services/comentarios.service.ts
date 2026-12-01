@@ -39,8 +39,8 @@ export async function listar(): Promise<Comentario[]> {
 /** Crea un comentario. */
 export async function crear({ autor, texto, calificacion }: NuevoComentario): Promise<Comentario> {
   if (
-    typeof autor !== 'string' || autor.trim().length < 2 || autor.trim().length > 40 ||
-    typeof texto !== 'string' || texto.trim().length < 3 || texto.trim().length > 1000
+    typeof autor !== 'string' || autor.trim().length < 1 || autor.trim().length > 80 ||
+    typeof texto !== 'string' || texto.trim().length < 1 || texto.length > 500
   ) {
     throw crearErrorHttp(400, 'El nombre o el texto de la reseña no son válidos.');
   }

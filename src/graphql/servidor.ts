@@ -11,6 +11,17 @@ import { reglaLimitesGraphQL } from './seguridad';
 const typeDefs = readFileSync(path.join(__dirname, 'schema.graphql'), 'utf8');
 
 export function formatearError(error: GraphQLFormattedError, errorOriginal?: unknown): GraphQLFormattedError {
+  const mensajeLimite = new Map<string, string>([
+    ['La operación supera el límite de alias permitido.', 'TOO_MANY_REQUESTS'],
+    ['La consulta supera la profundidad máxima permitida.', 'TOO_MANY_REQUESTS'],
+    ['La operación supera el costo máximo permitido.', 'TOO_MANY_REQUESTS'],
+  ]).get(error.message);
+  if (mensajeLimite) {
+    return { ...error, extensions: { ...error.extensions, code: mensajeLimite } };
+  }
+  if (error.message.startsWith('El límite máximo por lista es ')) {
+    return { ...error, extensions: { ...error.extensions, code: 'BAD_USER_INPUT' } };
+  }
   const original = errorOriginal instanceof GraphQLError ? errorOriginal.originalError : undefined;
   const status = original && 'status' in original && typeof original.status === 'number'
     ? original.status

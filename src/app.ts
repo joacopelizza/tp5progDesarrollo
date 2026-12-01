@@ -31,20 +31,11 @@ app.use(helmet({
     },
   },
 }));
-app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ extended: true }));
-
 app.use('/uploads', express.static(config.uploadsDir));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.get('/api/salud', (req, res) => {
-  res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
-});
-
-app.get('/api/csrf-token', emitirTokenCsrf);
-app.use('/api', verificarCsrf);
-
+app.use('/graphql', express.json({ limit: '100kb' }));
 app.use('/graphql', async (req, res, next) => {
   try {
     await servidorGraphQLListo;
@@ -56,6 +47,16 @@ app.use('/graphql', async (req, res, next) => {
     next(error);
   }
 });
+
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+app.get('/api/salud', (req, res) => {
+  res.json({ ok: true, servicio: 'cafeteria-origen', hora: new Date().toISOString() });
+});
+
+app.get('/api/csrf-token', emitirTokenCsrf);
+app.use('/api', verificarCsrf);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/productos', productosRoutes);
