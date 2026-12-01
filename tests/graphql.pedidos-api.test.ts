@@ -8,6 +8,7 @@ import { resolvers } from '../src/graphql/resolvers';
 import { crearResolversPedido, type ServiciosPedidoGraphQL } from '../src/graphql/resolvers/pedido';
 import type { ContextoGraphQL } from '../src/graphql/contexto';
 import { crearLoaders } from '../src/graphql/loaders';
+import { formatearError, servidorGraphQL } from '../src/graphql/servidor';
 import type { PedidoConItems } from '../src/tipos';
 
 const pedidoGuardado: PedidoConItems = {
@@ -38,6 +39,7 @@ const servidores: ApolloServer<ContextoGraphQL>[] = [];
 
 after(async () => {
   await Promise.all(servidores.map((servidor) => servidor.stop()));
+  await servidorGraphQL.stop();
 });
 
 describe('Pedidos como operaciones GraphQL', () => {
@@ -119,6 +121,22 @@ describe('Pedidos como operaciones GraphQL', () => {
     if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
     assert.equal(resultado.body.singleResult.errors?.[0]?.extensions?.code, 'NOT_FOUND');
   });
+
+  it('CA-6: una transición inválida se responde como BAD_USER_INPUT', async () => {
+    const error = Object.assign(new Error('La transición de estado no es válida.'), { status: 400 });
+    const servidor = await iniciarServidor({
+      ...operaciones,
+      cambiarEstadoConTransicion: async () => { throw error; },
+    });
+    const resultado = await servidor.executeOperation({
+      query: 'mutation TransicionInvalida($id: ID!, $estado: EstadoPedido!) { cambiarEstadoPedido(id: $id, estado: $estado) { id estado } }',
+      variables: { id: '42', estado: 'LISTO' },
+    }, { contextValue: contexto({ id: 9, username: 'barista_demo', rol: 'barista', nombre: 'Barista' }) });
+
+    assert.equal(resultado.body.kind, 'single');
+    if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
+    assert.equal(resultado.body.singleResult.errors?.[0]?.extensions?.code, 'BAD_USER_INPUT');
+  });
 });
 
 async function iniciarServidor(servicios: ServiciosPedidoGraphQL): Promise<ApolloServer<ContextoGraphQL>> {
@@ -135,7 +153,7 @@ async function iniciarServidor(servicios: ServiciosPedidoGraphQL): Promise<Apoll
       Mesa: { ...base.Mesa, ...pedidos.Mesa },
       ItemPedido: { ...base.ItemPedido, ...pedidos.ItemPedido },
     },
-    formatError: (error) => error,
+    formatError: formatearError,
   });
   await servidor.start();
   servidores.push(servidor);
