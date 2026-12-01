@@ -1,8 +1,14 @@
 import { after, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import type { Request, Response } from 'express';
 import app from '../src/app';
 import * as db from '../src/db';
+import { crearServidorGraphQL } from '../src/graphql/servidor';
+import { crearLoaders } from '../src/graphql/loaders';
+import { resolvers } from '../src/graphql/resolvers';
+import type { Resolvers } from '../src/graphql/generated';
+import type { ContextoGraphQL } from '../src/graphql/contexto';
 
 after(async () => {
   await db.pool.end();
@@ -45,6 +51,39 @@ describe('Protecciones HTTP GraphQL', () => {
 
     assert.ok(respuesta.status >= 400);
     assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'TOO_MANY_REQUESTS');
+  });
+
+  it('CA-12: permite la consulta de cola usada por la pantalla de barra', async () => {
+    const mapa: Resolvers = {
+      ...resolvers,
+      Query: { ...resolvers.Query, pedidos: () => [] },
+    };
+    const servidor = crearServidorGraphQL('development', mapa);
+    await servidor.start();
+    try {
+      const resultado = await servidor.executeOperation({
+        query: `query ColaBarra {
+          pendientes: pedidos(estado: PENDIENTE, limit: 50) {
+            id estado creadoEn mesa { numero } items { cantidad subtotal producto { nombre } }
+          }
+          enPreparacion: pedidos(estado: EN_PREPARACION, limit: 50) {
+            id estado creadoEn mesa { numero } items { cantidad subtotal producto { nombre } }
+          }
+        }`,
+      }, {
+        contextValue: {
+          request: {} as Request,
+          response: {} as Response,
+          usuario: { id: 1, username: 'barista', rol: 'barista', nombre: 'Barista' },
+          loaders: crearLoaders(),
+        } satisfies ContextoGraphQL,
+      });
+      assert.equal(resultado.body.kind, 'single');
+      if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
+      assert.equal(resultado.body.singleResult.errors, undefined);
+    } finally {
+      await servidor.stop();
+    }
   });
 
   it('CA-13: no permite pedir más de 50 elementos en una lista paginada', async () => {
