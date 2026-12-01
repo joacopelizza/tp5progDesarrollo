@@ -5,6 +5,7 @@ import { listarConConsulta, type ConsultaListaPedidos } from '../src/services/pe
 import { crearLoadersConConsulta, type ConsultaGraphQL } from '../src/graphql/loaders';
 import { listarConConsulta as listarCatalogoConConsulta, type ConsultaListaCatalogo } from '../src/services/catalogo.service';
 import { listarConConsulta as listarResenasConConsulta, type ConsultaListaResenas } from '../src/services/comentarios.service';
+import { listarConConsulta as listarUsuariosConConsulta, type ConsultaListaUsuarios } from '../src/services/usuarios.service';
 
 describe('Listas GraphQL acotadas en SQL', () => {
   it('CA-13: aplica el máximo de 50 en SQL con parámetros', async () => {
@@ -70,6 +71,19 @@ describe('Listas GraphQL acotadas en SQL', () => {
     };
 
     await listarResenasConConsulta(consulta, 1000);
+
+    assert.ok(consultaRealizada?.sql.endsWith('LIMIT $1'));
+    assert.deepEqual(consultaRealizada?.parametros, [50]);
+  });
+
+  it('CA-13: pagina usuarios en SQL con el máximo permitido', async () => {
+    let consultaRealizada: { sql: string; parametros: unknown[] } | undefined;
+    const consulta: ConsultaListaUsuarios = async <T extends QueryResultRow>(sql: string, parametros: unknown[] = []): Promise<QueryResult<T>> => {
+      consultaRealizada = { sql, parametros };
+      return { command: 'SELECT', rowCount: 0, oid: 0, fields: [], rows: [] };
+    };
+
+    await listarUsuariosConConsulta(consulta, 300);
 
     assert.ok(consultaRealizada?.sql.endsWith('LIMIT $1'));
     assert.deepEqual(consultaRealizada?.parametros, [50]);
