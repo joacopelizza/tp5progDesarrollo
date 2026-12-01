@@ -6,6 +6,7 @@
   permisos y máquina de estados; adaptar o extender servicios.
 - [ ] **T3 — Reseñas y sesión (CA-7, CA-8):** pruebas de sesión, login genérico,
   validación y persistencia.
+  - [ ] Login exitoso establece cookie y dos fallos distintos muestran el mismo error.
 - [ ] **T4 — Administración (CA-9):** tests de rol, cambio propio de rol y lista
   blanca de conexión.
 - [ ] **T5 — Cargas de relaciones (CA-10, CA-14):** tests DataLoader y autorización
