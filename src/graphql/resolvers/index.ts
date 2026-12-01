@@ -1,6 +1,7 @@
 import { TipoProducto as TipoProductoGraphQL, type Resolvers } from '../generated';
 import * as catalogo from '../../services/catalogo.service';
 import type { TipoProducto as TipoProductoDominio } from '../../tipos';
+import { queryUsuario, usuarioFields } from './usuario';
 
 const tiposDominio: Record<string, TipoProductoDominio> = {
   EXPRESO: 'espresso',
@@ -13,6 +14,7 @@ export type ServiciosCatalogoGraphQL = Pick<typeof catalogo, 'listar' | 'obtener
 export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): Resolvers {
   return {
     Query: {
+      ...queryUsuario,
       productos: async (_parent, { filtro, limit }) => {
         const listado = await servicios.listar({
           tipo: filtro?.tipo ? tiposDominio[filtro.tipo] : undefined,
@@ -40,6 +42,7 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
       } : null,
       precio: (producto) => producto.precio,
     },
+    Usuario: usuarioFields,
   };
 }
 
