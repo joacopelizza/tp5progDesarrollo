@@ -12,6 +12,7 @@ import type { Usuario } from '../tipos';
 import { idPositivo, valoresValidos } from '../validacion';
 
 const router = express.Router();
+export const imagenesRouter = express.Router();
 
 
 const MAX_SIZE = 512 * 1024;
@@ -149,7 +150,8 @@ router.post('/probar-conexion', (req, res) => {
 });
 
 
-router.post('/subir-archivo', express.json({ limit: '8mb' }), (req, res, next) => {
+imagenesRouter.use(requiereSesion, requiereRol('admin'));
+imagenesRouter.post('/', express.json({ limit: '8mb' }), (req, res, next) => {
   try {
     const { nombre, contenidoBase64 } = req.body || {};
 

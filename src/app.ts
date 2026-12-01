@@ -6,13 +6,7 @@ import { expressMiddleware } from '@as-integrations/express4';
 import config from './config';
 import { emitirTokenCsrf, verificarCsrf } from './middleware/csrf';
 import { rutaNoEncontrada, manejadorErrores } from './middleware/errores';
-import authRoutes from './routes/auth.routes';
-import productosRoutes from './routes/productos.routes';
-import pedidosRoutes from './routes/pedidos.routes';
-import reportesRoutes from './routes/reportes.routes';
-import comentariosRoutes from './routes/comentarios.routes';
-import adminRoutes from './routes/admin.routes';
-import debugRoutes from './routes/debug.routes';
+import { imagenesRouter } from './routes/admin.routes';
 import { crearContexto } from './graphql/contexto';
 import { servidorGraphQL, servidorGraphQLListo } from './graphql/servidor';
 
@@ -35,7 +29,21 @@ app.use('/uploads', express.static(config.uploadsDir));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
-app.use('/graphql', express.json({ limit: '100kb' }));
+app.use('/graphql', (req, res, next) => {
+  express.json({ limit: '100kb' })(req, res, (error: unknown) => {
+    if (error && typeof error === 'object' && 'status' in error && error.status === 413) {
+      res.status(413).json({
+        errors: [{ message: 'La solicitud excede el tamaño máximo permitido.', extensions: { code: 'BAD_USER_INPUT' } }],
+      });
+      return;
+    }
+    if (error) {
+      next(error);
+      return;
+    }
+    next();
+  });
+});
 app.use('/graphql', async (req, res, next) => {
   try {
     await servidorGraphQLListo;
@@ -58,13 +66,7 @@ app.get('/api/salud', (req, res) => {
 app.get('/api/csrf-token', emitirTokenCsrf);
 app.use('/api', verificarCsrf);
 
-app.use('/api/auth', authRoutes);
-app.use('/api/productos', productosRoutes);
-app.use('/api/pedidos', pedidosRoutes);
-app.use('/api/reportes', reportesRoutes);
-app.use('/api/comentarios', comentariosRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/_diagnostico', debugRoutes);
+app.use('/api/admin/imagenes', imagenesRouter);
 
 app.use('/api', rutaNoEncontrada);
 
