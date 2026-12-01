@@ -32,6 +32,7 @@ export const queryPedido: NonNullable<Resolvers['Query']> = {
 export const pedidoFields: NonNullable<Resolvers['Pedido']> = {
   id: (pedido) => String(pedido.id),
   mesa: (pedido) => pedido.mesa ? crearMesaSource(Number(pedido.mesa)) : null,
+  cliente: (pedido) => pedido.cliente,
   estado: (pedido) => estadoAGraphQL(pedido.estado),
   items: (pedido, _args, contexto) => 'items' in pedido && pedido.items
     ? pedido.items

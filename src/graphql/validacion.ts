@@ -38,6 +38,21 @@ const esquemaReporte = z.object({
   message: 'El inicio debe ser anterior al fin del reporte.',
 });
 
+const esquemaProducto = z.object({
+  nombre: z.string().trim().min(2).max(100),
+  tipo: z.enum(['EXPRESO', 'FILTRADO', 'PASTELERIA']),
+  origen: z.enum(['Brasil', 'Colombia', 'Etiopía']).nullable().optional(),
+  tamanio: z.string().max(40).nullable().optional(),
+  gramosCafe: z.number().int().min(0).max(200).nullable().optional(),
+  precioBase: z.number().int().min(0).max(1_000_000),
+  precioPorGramo: z.number().int().min(0).max(100_000),
+  descripcion: z.string().max(500),
+});
+
+const esquemaContrasena = z.object({
+  nueva: z.string().min(12).max(128),
+});
+
 function validar<T>(esquema: z.ZodType<T>, valor: unknown): T {
   try {
     return esquema.parse(valor);
@@ -73,4 +88,12 @@ export function validarHost(valor: unknown): z.infer<typeof esquemaHost> {
 
 export function validarRangoReporte(valor: unknown): z.infer<typeof esquemaReporte> {
   return validar(esquemaReporte, valor);
+}
+
+export function validarProducto(valor: unknown): z.infer<typeof esquemaProducto> {
+  return validar(esquemaProducto, valor);
+}
+
+export function validarContrasena(valor: unknown): z.infer<typeof esquemaContrasena> {
+  return validar(esquemaContrasena, valor);
 }

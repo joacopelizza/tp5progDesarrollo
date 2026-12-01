@@ -11,6 +11,7 @@ export interface ReporteOrigenSource {
   origen: string;
   unidades: number;
   facturado: number;
+  pedidos: number;
 }
 
 export interface VariedadSource {

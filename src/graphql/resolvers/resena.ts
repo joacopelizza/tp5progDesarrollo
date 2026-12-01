@@ -18,11 +18,11 @@ export const resenaFields: NonNullable<Resolvers['Resena']> = {
 
 export const resenaMutations: NonNullable<Resolvers['Mutation']> = {
   crearResena: async (_parent, args, contexto) => {
-    exigirRol(contexto, ['admin', 'barista', 'mozo', 'cliente']);
+    const usuario = exigirRol(contexto, ['admin', 'barista', 'mozo', 'cliente']);
     const entrada = validarResena(args);
     try {
       return await comentarios.crear({
-        autor: contexto.usuario?.username ?? '',
+        autor: usuario.username,
         texto: entrada.texto,
         calificacion: entrada.puntaje,
       });

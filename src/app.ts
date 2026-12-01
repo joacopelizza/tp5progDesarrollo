@@ -6,7 +6,7 @@ import { expressMiddleware } from '@as-integrations/express4';
 import config from './config';
 import { emitirTokenCsrf, verificarCsrf } from './middleware/csrf';
 import { rutaNoEncontrada, manejadorErrores } from './middleware/errores';
-import { imagenesRouter } from './routes/admin.routes';
+import imagenesRouter from './routes/imagenes.routes';
 import { crearContexto } from './graphql/contexto';
 import { servidorGraphQL, servidorGraphQLListo } from './graphql/servidor';
 

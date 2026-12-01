@@ -7,6 +7,7 @@ type Producto {
   id: ID!
   tipo: TipoProducto!
   nombre: String!
+  descripcion: String!
   tamanio: String
   gramosCafe: Int
   variedad: Variedad
@@ -17,6 +18,7 @@ type Mesa { id: ID! numero: Int! pedidos(estado: EstadoPedido, limit: Int = 50):
 type Pedido {
   id: ID!
   mesa: Mesa
+  cliente: String
   estado: EstadoPedido!
   items: [ItemPedido!]!
   total: Int!
@@ -24,11 +26,21 @@ type Pedido {
 }
 type Resena { id: ID! autor: String! texto: String! puntaje: Int! creadaEn: String! }
 type Usuario { id: ID! usuario: String! rol: Rol! }
-type ReporteOrigen { origen: String! unidades: Int! facturado: Int! }
+type ReporteOrigen { origen: String! unidades: Int! facturado: Int! pedidos: Int! }
 
 input FiltroProductos { tipo: TipoProducto origen: String texto: String precioMax: Int }
 input ItemPedidoInput { productoId: ID! cantidad: Int! }
 input NuevoPedidoInput { mesaId: Int items: [ItemPedidoInput!]! }
+input ProductoInput {
+  nombre: String!
+  tipo: TipoProducto!
+  origen: String
+  tamanio: String
+  gramosCafe: Int
+  precioBase: Int!
+  precioPorGramo: Int!
+  descripcion: String!
+}
 
 type Query {
   productos(filtro: FiltroProductos, limit: Int = 50): [Producto!]!
@@ -49,4 +61,8 @@ type Mutation {
   crearResena(texto: String!, puntaje: Int!): Resena!
   cambiarRol(usuarioId: ID!, rol: Rol!): Usuario!
   probarConexion(host: String!): Boolean!
+  crearProducto(input: ProductoInput!): Producto!
+  actualizarProducto(id: ID!, input: ProductoInput!): Producto!
+  eliminarProducto(id: ID!): Producto!
+  cambiarContrasena(nueva: String!): Usuario!
 }

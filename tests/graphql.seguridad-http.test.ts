@@ -27,6 +27,31 @@ describe('Protecciones HTTP GraphQL', () => {
     assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'TOO_MANY_REQUESTS');
   });
 
+  it('CA-12: rechaza operaciones cuyo costo supera el máximo', async () => {
+    const campos = Array.from({ length: 201 }, () => '__typename').join('\n');
+    const respuesta = await request(app).post('/graphql').send({ query: `query CostoAlto { ${campos} }` });
+
+    assert.ok(respuesta.status >= 400);
+    assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'TOO_MANY_REQUESTS');
+  });
+
+  it('CA-13: no permite pedir más de 50 elementos en una lista paginada', async () => {
+    const respuesta = await request(app).post('/graphql').send({
+      query: 'query LimiteExcesivo { pedidos(limit: 51) { id } }',
+    });
+
+    assert.ok(respuesta.status >= 400);
+    assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'BAD_USER_INPUT');
+  });
+
+  it('CA-8: exige JSON o un header especial para prevenir CSRF', async () => {
+    const respuesta = await request(app).post('/graphql')
+      .type('form')
+      .send({ query: 'query Origen { __typename }' });
+
+    assert.ok(respuesta.status >= 400);
+  });
+
   it('CA-13: rechaza batching HTTP y mutaciones enviadas por GET', async () => {
     const batch = await request(app).post('/graphql').send([{ query: 'query Uno { __typename }' }]);
     assert.ok(batch.status >= 400);

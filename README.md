@@ -38,7 +38,7 @@ docker compose up -d --build
 |---|---|
 | Sitio web | http://localhost:8080 |
 | Panel de administración | http://localhost:8080/admin.html |
-| API | http://localhost:8080/api |
+| API GraphQL | http://localhost:8080/graphql |
 | Healthcheck | http://localhost:8080/api/salud |
 
 > **Si el puerto 8080 está ocupado** (es muy común en máquinas con varios
@@ -150,24 +150,48 @@ cafeteria-origen/
 
 ## 4. API
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| GET | `/api/productos?tipo=&variedad=&q=` | Catálogo con filtros |
-| GET | `/api/productos/variedades` | Orígenes disponibles |
-| GET | `/api/productos/:id` | Un producto |
-| POST | `/api/pedidos` | Crear pedido (devuelve el total) |
-| GET | `/api/pedidos?mesa=` | Pedidos de todas las mesas (admin, barista o mozo autenticado) |
-| GET | `/api/pedidos/:id` | Pedido con sus items (personal autenticado) |
-| PATCH | `/api/pedidos/:id/estado` | Cambiar estado (personal autenticado) |
-| GET | `/api/reportes/facturacion` | Total facturado (admin autenticado) |
-| GET | `/api/reportes/cantidad-vendida` | Unidades por tipo (admin autenticado) |
-| GET | `/api/reportes/mas-vendido` | Producto más vendido (admin autenticado) |
-| GET | `/api/reportes/ticket-promedio` | Ticket promedio (admin autenticado) |
-| GET | `/api/reportes/ventas-por-variedad?variedad=` | Ventas por origen (admin autenticado) |
-| GET | `/api/comentarios` · POST `/api/comentarios` | Reseñas |
-| POST | `/api/auth/login` · `/api/auth/logout` · GET `/api/auth/yo` | Sesión |
-| — | `/api/admin/*` | Panel (usuarios, productos, conexión, subida de archivos) |
-| GET | `/api/_diagnostico` | Diagnóstico del servidor |
+El dominio se consume exclusivamente por `POST /graphql`. El SDL vigente está en
+[`src/graphql/schema.graphql`](src/graphql/schema.graphql); los tipos TypeScript
+se regeneran con `npm run codegen`. Se conservan `GET /api/salud` y
+`POST /api/admin/imagenes` (la carga de archivos queda en REST).
+
+Ejemplo de consulta nombrada:
+
+```graphql
+query MenuOrigen {
+  productos(filtro: { tipo: EXPRESO, origen: "Colombia" }) {
+    id nombre precio variedad { nombre }
+  }
+}
+```
+
+Ejemplo de pedido con variables:
+
+```graphql
+mutation CrearPedido($input: NuevoPedidoInput!) {
+  crearPedido(input: $input) { id estado total mesa { numero } }
+}
+```
+
+```json
+{ "input": { "mesaId": 4, "items": [{ "productoId": "5", "cantidad": 2 }] } }
+```
+
+Los errores de negocio se leen en `errors[].extensions.code`. Las operaciones
+administrativas controlan permisos en sus resolvers y los campos de relaciones
+sensibles verifican el rol de manera independiente.
+
+```bash
+npm run codegen
+npm run typecheck
+npm test
+npm run test:seguridad
+npm run check:security
+```
+
+Las suites REST heredadas todavía requieren migración y base de pruebas; no son
+parte de los comandos GraphQL anteriores. No hay una suite E2E Playwright
+integrada todavía.
 
 ### Reglas de negocio
 

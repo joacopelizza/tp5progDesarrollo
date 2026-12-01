@@ -6,6 +6,7 @@ import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 import config from '../config';
 import type { ContextoGraphQL } from './contexto';
 import { resolvers } from './resolvers';
+import type { Resolvers } from './generated';
 import { reglaLimitesGraphQL } from './seguridad';
 
 const typeDefs = readFileSync(path.join(__dirname, 'schema.graphql'), 'utf8');
@@ -55,16 +56,20 @@ export function formatearError(error: GraphQLFormattedError, errorOriginal?: unk
   };
 }
 
-export const servidorGraphQL = new ApolloServer<ContextoGraphQL>({
-  typeDefs,
-  resolvers,
-  csrfPrevention: true,
-  introspection: config.nodeEnv !== 'production',
-  hideSchemaDetailsFromClientErrors: config.nodeEnv === 'production',
-  plugins: [ApolloServerPluginLandingPageDisabled()],
-  formatError: formatearError,
-  includeStacktraceInErrorResponses: false,
-  validationRules: [reglaLimitesGraphQL],
-});
+export function crearServidorGraphQL(entorno: string = config.nodeEnv, mapaResolvers: Resolvers = resolvers): ApolloServer<ContextoGraphQL> {
+  return new ApolloServer<ContextoGraphQL>({
+    typeDefs,
+    resolvers: mapaResolvers,
+    csrfPrevention: true,
+    introspection: entorno !== 'production',
+    hideSchemaDetailsFromClientErrors: entorno === 'production',
+    plugins: [ApolloServerPluginLandingPageDisabled()],
+    formatError: formatearError,
+    includeStacktraceInErrorResponses: false,
+    validationRules: [reglaLimitesGraphQL],
+  });
+}
+
+export const servidorGraphQL = crearServidorGraphQL();
 
 export const servidorGraphQLListo = servidorGraphQL.start();
