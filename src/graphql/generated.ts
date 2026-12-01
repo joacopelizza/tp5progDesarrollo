@@ -67,6 +67,8 @@ export type Mutation = {
   login: Usuario;
   logout: Scalars['Boolean']['output'];
   probarConexion: Scalars['Boolean']['output'];
+  resetear: Scalars['Boolean']['output'];
+  sembrar: Scalars['Boolean']['output'];
 };
 
 
@@ -399,6 +401,8 @@ export type MutationResolvers<ContextType = ContextoGraphQL, ParentType extends 
   login?: Resolver<ResolversTypes['Usuario'], ParentType, ContextType, RequireFields<MutationLoginArgs, 'contrasena' | 'usuario'>>;
   logout?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   probarConexion?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType, RequireFields<MutationProbarConexionArgs, 'host'>>;
+  resetear?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  sembrar?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
 };
 
 export type PedidoResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['Pedido'] = ResolversParentTypes['Pedido']> = {

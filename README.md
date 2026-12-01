@@ -187,11 +187,15 @@ npm run typecheck
 npm test
 npm run test:seguridad
 npm run check:security
+npm run test:e2e
 ```
 
+`npm run test:e2e` usa `docker-compose.e2e.yml`, un volumen de base aislado,
+`NODE_ENV=test` y las mutaciones de fixtures ausentes en producción. Lee la
+contraseña de barista desde `.env`; nunca la imprime.
+
 Las suites REST heredadas todavía requieren migración y base de pruebas; no son
-parte de los comandos GraphQL anteriores. No hay una suite E2E Playwright
-integrada todavía.
+parte de los comandos unitarios GraphQL anteriores.
 
 ### Reglas de negocio
 

@@ -9,7 +9,8 @@
     "dev": "node --import tsx --watch src/server.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test --test-concurrency=1 tests/graphql.*.test.ts",
-    "test:seguridad": "node --import tsx --test --test-concurrency=1 tests/graphql.seguridad.test.ts tests/graphql.seguridad-http.test.ts tests/graphql.produccion.test.ts tests/graphql.campo-sensible.test.ts tests/graphql.limiter.test.ts tests/graphql.autorizacion.test.ts tests/graphql.login.test.ts tests/graphql.paginas.test.ts",
+    "test:seguridad": "node --import tsx --test --test-concurrency=1 tests/graphql.seguridad.test.ts tests/graphql.seguridad-http.test.ts tests/graphql.produccion.test.ts tests/graphql.campo-sensible.test.ts tests/graphql.limiter.test.ts tests/graphql.autorizacion.test.ts tests/graphql.login.test.ts tests/graphql.paginas.test.ts tests/graphql.admin.test.ts tests/graphql.fixtures.test.ts",
+    "test:e2e": "playwright test --config=playwright.config.ts",
     "test:todo": "node --import tsx --test --test-concurrency=1 \"tests/*.test.ts\"",
     "check:security": "node --import tsx scripts/check-security.ts",
     "codegen": "graphql-codegen --config codegen.ts"
@@ -35,6 +36,7 @@
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/typescript": "^7.0.1",
     "@graphql-codegen/typescript-resolvers": "^7.0.1",
+    "@playwright/test": "^1.65.2",
     "@types/bcryptjs": "^2.4.6",
     "@types/express": "^4.17.21",
     "@types/node": "^22.10.0",

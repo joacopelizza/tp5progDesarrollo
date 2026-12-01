@@ -10,13 +10,16 @@ Esta bitácora registra trabajo real realizado en esta rama. No se completaron s
 | Reducir consultas repetidas al resolver pedidos | Test `CA-10` que cuenta SQL para 20 pedidos y DataLoaders | El test se registró primero en rojo; después se inyectó la consulta en los loaders para medir dos consultas por lote y quedó verde. |
 | Retirar los endpoints REST del dominio | Test que exige 404 en las rutas REST y deja `/graphql` como API | El primer test encontró que `/api/productos` seguía activo. Se desmontaron las rutas y se aisló la carga de imágenes. |
 | Revisar los límites de ataques GraphQL | Pruebas de alias, profundidad, costo, batching, tamaño, introspección y autorización por campo | El verificador estático seguía buscando las rutas del TP4. Se actualizó para revisar resolvers y ruta de imágenes, y `check:security` volvió a 37/37. |
+| Limitar filas para evitar consultas con respuestas grandes | Casos CA-13 para pedidos, catálogo, relaciones, reseñas y usuarios | Las pruebas detectaron que algunos resolvers recortaban listas después de leer todas las filas. Se pasaron topes como parámetros SQL y se probó también el límite recibido por variables. |
+| Preparar datos repetibles para E2E | SDL `schema.test.graphql`, operaciones `resetear`/`sembrar` y configuración Playwright con base separada | Las mutaciones se exponen sólo con `NODE_ENV=test`; un test verifica que producción las rechaza. Los E2E están escritos, pero no ejecutados porque Docker no está disponible. |
 
 ## TDD registrado
 
-Los commits locales guardan pares de prueba roja e implementación verde para endpoint, catálogo, errores, transiciones, sesión `yo`, validaciones, límite de login, límites HTTP y DataLoader. Las pruebas GraphQL actuales pasan. Las pruebas funcionales antiguas todavía no están migradas y no deben considerarse evidencia de cobertura GraphQL.
+Los commits locales guardan pares de prueba roja e implementación verde para endpoint, catálogo, errores, transiciones, sesión y login, validaciones, paginación SQL, límite de login, límites HTTP y DataLoader. Las pruebas GraphQL actuales pasan. Las pruebas funcionales antiguas todavía no están migradas y no deben considerarse evidencia de cobertura GraphQL.
 
 ## Pendiente de evidencia
 
 - Exportar tres sesiones reales de trabajo según la herramienta de IA elegida por el grupo.
 - Revisar y aprobar las especificaciones antes de implementar cada funcionalidad.
-- Completar pruebas E2E y una observación manual de cada falla 25–32.
+- Ejecutar los E2E en una máquina con Docker y Chromium disponibles.
+- Completar una observación manual de cada falla 25–32.

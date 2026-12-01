@@ -1,0 +1,20 @@
+services:
+  db:
+    container_name: origen_db_e2e
+    volumes:
+      - datos_origen_e2e:/var/lib/postgresql/data
+  app:
+    container_name: origen_app_e2e
+    environment:
+      NODE_ENV: test
+    ports:
+      - "127.0.0.1:${E2E_APP_PORT:-8081}:3000"
+    networks:
+      - red_origen
+
+networks:
+  red_origen:
+    name: red_origen_e2e
+
+volumes:
+  datos_origen_e2e:

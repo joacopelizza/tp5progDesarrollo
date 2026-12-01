@@ -8,8 +8,10 @@ import type { ContextoGraphQL } from './contexto';
 import { resolvers } from './resolvers';
 import type { Resolvers } from './generated';
 import { reglaLimitesGraphQL } from './seguridad';
+import { operacionesFixtures as operacionesFixturesPorDefecto, type OperacionesFixtures } from './fixtures';
 
 const typeDefs = readFileSync(path.join(__dirname, 'schema.graphql'), 'utf8');
+const typeDefsFixtures = readFileSync(path.join(__dirname, 'schema.test.graphql'), 'utf8');
 
 export function formatearError(error: GraphQLFormattedError, errorOriginal?: unknown): GraphQLFormattedError {
   const mensajeLimite = new Map<string, string>([
@@ -56,10 +58,25 @@ export function formatearError(error: GraphQLFormattedError, errorOriginal?: unk
   };
 }
 
-export function crearServidorGraphQL(entorno: string = config.nodeEnv, mapaResolvers: Resolvers = resolvers): ApolloServer<ContextoGraphQL> {
+export function crearServidorGraphQL(
+  entorno: string = config.nodeEnv,
+  mapaResolvers: Resolvers = resolvers,
+  operacionesFixtures: OperacionesFixtures = operacionesFixturesPorDefecto
+): ApolloServer<ContextoGraphQL> {
+  const sdl = entorno === 'test' ? `${typeDefs}\n${typeDefsFixtures}` : typeDefs;
+  const mapaPorEntorno: Resolvers = entorno === 'test'
+    ? {
+      ...mapaResolvers,
+      Mutation: {
+        ...mapaResolvers.Mutation,
+        resetear: () => operacionesFixtures.resetear(),
+        sembrar: () => operacionesFixtures.sembrar(),
+      },
+    }
+    : mapaResolvers;
   return new ApolloServer<ContextoGraphQL>({
-    typeDefs,
-    resolvers: mapaResolvers,
+    typeDefs: sdl,
+    resolvers: mapaPorEntorno,
     csrfPrevention: true,
     introspection: entorno !== 'production',
     hideSchemaDetailsFromClientErrors: entorno === 'production',
