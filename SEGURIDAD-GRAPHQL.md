@@ -27,7 +27,7 @@ Los controles automatizados listados abajo se ejecutan contra localhost en la su
 
 - **Qué es:** pedir muchos campos o listas para concentrar trabajo en una sola operación.
 - **Observación:** el test supera el presupuesto de campos configurado y recibe `TOO_MANY_REQUESTS`.
-- **Corrección:** máximo de 200 campos sintácticos, 5.000 unidades ponderadas y 50 elementos por argumento `limit`. Los campos anidados de `Pedido.items` se ponderan hasta 20 ítems.
+- **Corrección:** máximo de 200 campos sintácticos, 12.000 unidades ponderadas y 50 elementos por argumento `limit`. Los campos anidados de `Pedido.items` se ponderan hasta 20 ítems.
 - **Test:** `CA-12` y `CA-13` en `tests/graphql.seguridad-http.test.ts`.
 
 ## 29. Batching sin límite

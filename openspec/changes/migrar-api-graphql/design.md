@@ -9,7 +9,7 @@
 - Resolvers organizados por tipo. Cada resolver sensible autoriza su campo y
   delega la lógica de negocio a `services/`.
 - `seguridad.ts` limita alias, profundidad y costo; oculta errores internos.
-- El costo combina un tope sintáctico de 200 campos y 5.000 unidades ponderadas:
+- El costo combina un tope sintáctico de 200 campos y 12.000 unidades ponderadas:
   listas multiplican sus campos anidados por `limit` (50 si es variable) y
   `Pedido.items` usa un máximo de 20.
 - Las listas GraphQL acotan su cantidad máxima tanto en el resolver como en la
