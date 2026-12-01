@@ -62,7 +62,7 @@ describe('Catálogo GraphQL', () => {
         producto: null,
       });
       assert.deepEqual(filtrosAplicados, {
-        tipo: 'espresso', variedad: 'Colombia', q: 'mediano',
+        tipo: 'espresso', variedad: 'Colombia', q: 'mediano', limit: 50,
       });
     } finally {
       await servidor.stop();
