@@ -1,5 +1,6 @@
 ﻿import * as db from '../db';
 import { calcularPrecio } from '../catalogo';
+import type { QueryResult, QueryResultRow } from 'pg';
 import type { Pedido, PedidoConItems, PedidoItem, Producto } from '../tipos';
 import { crearErrorHttp, idPositivo, textoDentroDeRango, valoresValidos } from '../validacion';
 import { transicionPedidoValida } from '../estados-pedido';
@@ -20,6 +21,10 @@ export interface NuevoPedido {
 
 /** Id tal como llega en la URL (texto) o ya convertido. */
 type Id = number | string;
+
+export interface ConsultaListaPedidos {
+  <T extends QueryResultRow = QueryResultRow>(sql: string, parametros?: unknown[]): Promise<QueryResult<T>>;
+}
 
 
 /**
@@ -96,19 +101,36 @@ async function buscarProducto(productoId: number): Promise<Producto | null> {
 }
 
 /** Lista pedidos (con filtro opcional por mesa). */
-export async function listar(mesa?: string): Promise<Pedido[]> {
+export async function listar(mesa?: string, limite = 50, estado?: string | null): Promise<Pedido[]> {
+  return listarConConsulta(db.query, mesa, limite, estado);
+}
+
+export async function listarConConsulta(
+  consulta: ConsultaListaPedidos,
+  mesa?: string,
+  limite = 50,
+  estado?: string | null
+): Promise<Pedido[]> {
   if (mesa !== undefined && !mesaValida(mesa)) {
     throw crearErrorHttp(400, 'El filtro de mesa no es vÃ¡lido.');
   }
   let sql = 'SELECT * FROM pedidos';
   const parametros: unknown[] = [];
+  const filtros: string[] = [];
   if (mesa) {
     parametros.push(mesa);
-    sql += ' WHERE mesa = $1';
+    filtros.push(`mesa = $${parametros.length}`);
   }
+  if (estado) {
+    parametros.push(estado);
+    filtros.push(`estado = $${parametros.length}`);
+  }
+  if (filtros.length > 0) sql += ` WHERE ${filtros.join(' AND ')}`;
   sql += ' ORDER BY id DESC';
+  parametros.push(Number.isSafeInteger(limite) ? Math.min(Math.max(limite, 1), 50) : 50);
+  sql += ` LIMIT $${parametros.length}`;
 
-  const { rows } = await db.query<Pedido>(sql, parametros);
+  const { rows } = await consulta<Pedido>(sql, parametros);
   return rows;
 }
 

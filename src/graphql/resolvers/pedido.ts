@@ -21,11 +21,8 @@ export const queryPedido: NonNullable<Resolvers['Query']> = {
     if (mesaId !== null && mesaId !== undefined && !idPositivo(mesaId)) {
       throw new GraphQLError('La mesa no es válida.', { extensions: { code: 'BAD_USER_INPUT' } });
     }
-    const lista = await pedidos.listar(mesaId ? String(mesaId) : undefined);
     const estadoPersistido = estado ? estadoDesdeGraphQL(estado) : null;
-    return lista
-      .filter((pedido) => estadoPersistido === null || pedido.estado === estadoPersistido)
-      .slice(0, Math.min(Math.max(limit, 1), 50));
+    return pedidos.listar(mesaId ? String(mesaId) : undefined, limit, estadoPersistido);
   },
 };
 
