@@ -1,4 +1,6 @@
 import { GraphQLResolveInfo } from 'graphql';
+import { ProductoSource, PedidoSource, ItemPedidoSource, MesaSource, ReporteOrigenSource, VariedadSource } from './tipos';
+import { Comentario, UsuarioSesion } from '../tipos';
 import { ContextoGraphQL } from './contexto';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
@@ -284,21 +286,21 @@ export type ResolversTypes = {
   FiltroProductos: FiltroProductos;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
-  ItemPedido: ResolverTypeWrapper<ItemPedido>;
+  ItemPedido: ResolverTypeWrapper<ItemPedidoSource>;
   ItemPedidoInput: ItemPedidoInput;
-  Mesa: ResolverTypeWrapper<Mesa>;
+  Mesa: ResolverTypeWrapper<MesaSource>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   NuevoPedidoInput: NuevoPedidoInput;
-  Pedido: ResolverTypeWrapper<Pedido>;
-  Producto: ResolverTypeWrapper<Producto>;
+  Pedido: ResolverTypeWrapper<PedidoSource>;
+  Producto: ResolverTypeWrapper<ProductoSource>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
-  ReporteOrigen: ResolverTypeWrapper<ReporteOrigen>;
-  Resena: ResolverTypeWrapper<Resena>;
+  ReporteOrigen: ResolverTypeWrapper<ReporteOrigenSource>;
+  Resena: ResolverTypeWrapper<Comentario>;
   Rol: Rol;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   TipoProducto: TipoProducto;
-  Usuario: ResolverTypeWrapper<Usuario>;
-  Variedad: ResolverTypeWrapper<Variedad>;
+  Usuario: ResolverTypeWrapper<UsuarioSesion>;
+  Variedad: ResolverTypeWrapper<VariedadSource>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
@@ -307,19 +309,19 @@ export type ResolversParentTypes = {
   FiltroProductos: FiltroProductos;
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
-  ItemPedido: ItemPedido;
+  ItemPedido: ItemPedidoSource;
   ItemPedidoInput: ItemPedidoInput;
-  Mesa: Mesa;
+  Mesa: MesaSource;
   Mutation: Record<PropertyKey, never>;
   NuevoPedidoInput: NuevoPedidoInput;
-  Pedido: Pedido;
-  Producto: Producto;
+  Pedido: PedidoSource;
+  Producto: ProductoSource;
   Query: Record<PropertyKey, never>;
-  ReporteOrigen: ReporteOrigen;
-  Resena: Resena;
+  ReporteOrigen: ReporteOrigenSource;
+  Resena: Comentario;
   String: Scalars['String']['output'];
-  Usuario: Usuario;
-  Variedad: Variedad;
+  Usuario: UsuarioSesion;
+  Variedad: VariedadSource;
 };
 
 export type ItemPedidoResolvers<ContextType = ContextoGraphQL, ParentType extends ResolversParentTypes['ItemPedido'] = ResolversParentTypes['ItemPedido']> = {

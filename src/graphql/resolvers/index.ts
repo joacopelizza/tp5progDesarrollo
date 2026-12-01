@@ -21,44 +21,29 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
         });
         return listado
           .filter((producto) => filtro?.precioMax == null || producto.precio <= filtro.precioMax)
-          .slice(0, Math.min(Math.max(limit, 1), 50))
-          .map(convertirProducto);
+          .slice(0, Math.min(Math.max(limit, 1), 50));
       },
       producto: async (_parent, { id }) => {
-        const producto = await servicios.obtener(id);
-        if (!producto) return null;
-        return convertirProducto(producto);
+        return servicios.obtener(id);
       },
+    },
+    Producto: {
+      id: (producto) => String(producto.id),
+      tipo: (producto) => producto.tipo === 'espresso' ? TipoProductoGraphQL.Expreso
+        : producto.tipo === 'filtrado' ? TipoProductoGraphQL.Filtrado
+          : TipoProductoGraphQL.Pasteleria,
+      tamanio: (producto) => producto.tamano,
+      gramosCafe: (producto) => producto.gramos,
+      variedad: (producto) => producto.variedad ? {
+        nombre: producto.variedad,
+        descripcion: descripcionesOrigen[producto.variedad] ?? 'Café de origen seleccionado por la cafetería.',
+      } : null,
+      precio: (producto) => producto.precio,
     },
   };
 }
 
 export const resolvers: Resolvers = crearResolvers();
-
-function convertirProducto(producto: Awaited<ReturnType<typeof catalogo.obtener>> & {}): {
-  id: string;
-  tipo: TipoProductoGraphQL;
-  nombre: string;
-  tamanio: string | null;
-  gramosCafe: number | null;
-  variedad: { nombre: string; descripcion: string } | null;
-  precio: number;
-} {
-  return {
-    id: String(producto.id),
-    tipo: producto.tipo === 'espresso' ? TipoProductoGraphQL.Expreso
-      : producto.tipo === 'filtrado' ? TipoProductoGraphQL.Filtrado
-        : TipoProductoGraphQL.Pasteleria,
-    nombre: producto.nombre,
-    tamanio: producto.tamano,
-    gramosCafe: producto.gramos,
-    variedad: producto.variedad ? {
-      nombre: producto.variedad,
-      descripcion: descripcionesOrigen[producto.variedad] ?? 'Café de origen seleccionado por la cafetería.',
-    } : null,
-    precio: producto.precio,
-  };
-}
 
 const descripcionesOrigen: Record<string, string> = {
   Brasil: 'Perfil dulce y equilibrado, con notas de chocolate.',

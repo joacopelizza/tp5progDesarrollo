@@ -6,6 +6,7 @@ import type { Request, Response } from 'express';
 import { ApolloServer } from '@apollo/server';
 import { crearResolvers, type ServiciosCatalogoGraphQL } from '../src/graphql/resolvers';
 import type { ContextoGraphQL } from '../src/graphql/contexto';
+import { crearLoaders } from '../src/graphql/loaders';
 
 describe('Catálogo GraphQL', () => {
   it('CA-2: aplica los filtros y producto inexistente devuelve null', async () => {
@@ -50,6 +51,7 @@ describe('Catálogo GraphQL', () => {
           request: {} as Request,
           response: {} as Response,
           usuario: null,
+          loaders: crearLoaders(),
         } satisfies ContextoGraphQL,
       });
 
