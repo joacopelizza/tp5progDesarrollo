@@ -1,6 +1,7 @@
 import path from 'path';
 import express from 'express';
 import helmet from 'helmet';
+import { expressMiddleware } from '@as-integrations/express4';
 
 import config from './config';
 import { emitirTokenCsrf, verificarCsrf } from './middleware/csrf';
@@ -12,6 +13,8 @@ import reportesRoutes from './routes/reportes.routes';
 import comentariosRoutes from './routes/comentarios.routes';
 import adminRoutes from './routes/admin.routes';
 import debugRoutes from './routes/debug.routes';
+import { crearContexto } from './graphql/contexto';
+import { servidorGraphQL, servidorGraphQLListo } from './graphql/servidor';
 
 const app = express();
 
@@ -28,7 +31,7 @@ app.use(helmet({
     },
   },
 }));
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use('/uploads', express.static(config.uploadsDir));
@@ -41,6 +44,18 @@ app.get('/api/salud', (req, res) => {
 
 app.get('/api/csrf-token', emitirTokenCsrf);
 app.use('/api', verificarCsrf);
+
+app.use('/graphql', async (req, res, next) => {
+  try {
+    await servidorGraphQLListo;
+    const middleware = expressMiddleware(servidorGraphQL, {
+      context: async ({ req: solicitud, res: respuesta }) => crearContexto(solicitud, respuesta),
+    });
+    await middleware(req, res, next);
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/productos', productosRoutes);
