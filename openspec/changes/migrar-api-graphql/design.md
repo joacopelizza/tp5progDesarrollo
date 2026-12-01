@@ -51,8 +51,8 @@
 - **CA-11:** Dado `NODE_ENV=production`, cuando se pide introspección o campos
   desconocidos, entonces no se expone el esquema ni sugerencias.
 - **CA-12:** Dada una operación con exceso de alias, profundidad o costo, cuando
-  se envía, entonces se rechaza con código seguro y el límite de login cuenta
-  intentos individuales.
+  se envía, entonces se rechaza con código seguro; cada campo de login que se
+  ejecuta consume un intento individual, aunque esté aliased en la operación.
 - **CA-13:** Dado un POST con batching por encima del máximo o cuerpo mayor a
   100 KB, cuando se procesa, entonces se rechaza antes de ejecutar resolvers.
 - **CA-14:** Dada una query pública que navega a `Mesa.pedidos`, cuando el rol no
