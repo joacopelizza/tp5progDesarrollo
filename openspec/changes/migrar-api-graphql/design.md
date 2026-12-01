@@ -9,6 +9,8 @@
 - Resolvers organizados por tipo. Cada resolver sensible autoriza su campo y
   delega la lógica de negocio a `services/`.
 - `seguridad.ts` limita alias, profundidad y costo; oculta errores internos.
+- Las listas GraphQL acotan su cantidad máxima tanto en el resolver como en la
+  consulta SQL parametrizada. No basta con cortar filas después de leerlas.
 - El límite del cuerpo HTTP es 100 KB; batching se desactiva o se limita a cinco
   operaciones. Producción desactiva introspección, Sandbox y sugerencias.
 - Frontend: todas las llamadas GraphQL pasan por `public/js/graphql.js`, con
