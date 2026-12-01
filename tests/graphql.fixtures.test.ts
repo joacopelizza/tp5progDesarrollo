@@ -5,7 +5,15 @@ import type { ContextoGraphQL } from '../src/graphql/contexto';
 import { crearLoaders } from '../src/graphql/loaders';
 import { crearServidorGraphQL } from '../src/graphql/servidor';
 
-const servidores = [crearServidorGraphQL('test'), crearServidorGraphQL('production')];
+let resets = 0;
+let siembras = 0;
+const servidores = [
+  crearServidorGraphQL('test', undefined, {
+    resetear: async () => { resets += 1; return true; },
+    sembrar: async () => { siembras += 1; return true; },
+  }),
+  crearServidorGraphQL('production'),
+];
 
 before(async () => {
   await Promise.all(servidores.map((servidor) => servidor.start()));
@@ -31,6 +39,8 @@ describe('Fixtures de base para pruebas', () => {
     if (resultado.body.kind !== 'single') throw new Error('Se esperaba una respuesta individual.');
     assert.equal(resultado.body.singleResult.data?.resetear, true);
     assert.equal(resultado.body.singleResult.data?.sembrar, true);
+    assert.equal(resets, 1);
+    assert.equal(siembras, 1);
 
     const produccion = await servidores[1]!.executeOperation({
       query: 'mutation FixturesOcultas { resetear sembrar }',
