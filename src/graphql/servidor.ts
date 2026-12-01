@@ -1,18 +1,41 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { ApolloServer } from '@apollo/server';
-import type { GraphQLFormattedError } from 'graphql';
+import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled';
+import { GraphQLError, type GraphQLFormattedError } from 'graphql';
 import config from '../config';
 import type { ContextoGraphQL } from './contexto';
 import { resolvers } from './resolvers';
+import { reglaLimitesGraphQL } from './seguridad';
 
 const typeDefs = readFileSync(path.join(__dirname, 'schema.graphql'), 'utf8');
 
-export function formatearError(error: GraphQLFormattedError): GraphQLFormattedError {
-  if (error.extensions?.code === 'GRAPHQL_PARSE_FAILED' || error.extensions?.code === 'GRAPHQL_VALIDATION_FAILED') {
-    return error;
+export function formatearError(error: GraphQLFormattedError, errorOriginal?: unknown): GraphQLFormattedError {
+  const original = errorOriginal instanceof GraphQLError ? errorOriginal.originalError : undefined;
+  const status = original && 'status' in original && typeof original.status === 'number'
+    ? original.status
+    : undefined;
+  const codigoPorEstado: Record<number, string> = {
+    400: 'BAD_USER_INPUT',
+    401: 'UNAUTHENTICATED',
+    403: 'FORBIDDEN',
+    404: 'NOT_FOUND',
+    429: 'TOO_MANY_REQUESTS',
+  };
+  const codigoEsperado = status ? codigoPorEstado[status] : undefined;
+  if (codigoEsperado) {
+    return {
+      message: error.message,
+      ...(error.locations ? { locations: error.locations } : {}),
+      ...(error.path ? { path: error.path } : {}),
+      extensions: { code: codigoEsperado },
+    };
   }
-  if (error.extensions?.code && error.extensions.code !== 'INTERNAL_SERVER_ERROR') return error;
+  const codigo = error.extensions?.code;
+  if (typeof codigo === 'string' && [
+    'BAD_USER_INPUT', 'NOT_FOUND', 'UNAUTHENTICATED', 'FORBIDDEN', 'TOO_MANY_REQUESTS',
+    'GRAPHQL_PARSE_FAILED', 'GRAPHQL_VALIDATION_FAILED',
+  ].includes(codigo)) return error;
   return {
     message: 'Ocurrió un error interno.',
     ...(error.locations ? { locations: error.locations } : {}),
@@ -26,9 +49,11 @@ export const servidorGraphQL = new ApolloServer<ContextoGraphQL>({
   resolvers,
   csrfPrevention: true,
   introspection: config.nodeEnv !== 'production',
+  hideSchemaDetailsFromClientErrors: config.nodeEnv === 'production',
+  plugins: [ApolloServerPluginLandingPageDisabled()],
   formatError: formatearError,
   includeStacktraceInErrorResponses: false,
-  validationRules: [],
+  validationRules: [reglaLimitesGraphQL],
 });
 
 export const servidorGraphQLListo = servidorGraphQL.start();

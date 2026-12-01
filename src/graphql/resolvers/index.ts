@@ -13,7 +13,7 @@ export type ServiciosCatalogoGraphQL = Pick<typeof catalogo, 'listar' | 'obtener
 export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): Resolvers {
   return {
     Query: {
-      productos: async (_parent, { filtro }) => {
+      productos: async (_parent, { filtro, limit }) => {
         const listado = await servicios.listar({
           tipo: filtro?.tipo ? tiposDominio[filtro.tipo] : undefined,
           variedad: filtro?.origen ?? undefined,
@@ -21,6 +21,7 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
         });
         return listado
           .filter((producto) => filtro?.precioMax == null || producto.precio <= filtro.precioMax)
+          .slice(0, Math.min(Math.max(limit, 1), 50))
           .map(convertirProducto);
       },
       producto: async (_parent, { id }) => {
@@ -29,7 +30,6 @@ export function crearResolvers(servicios: ServiciosCatalogoGraphQL = catalogo): 
         return convertirProducto(producto);
       },
     },
-    Mutation: { _placeholder: () => true },
   };
 }
 
@@ -41,7 +41,7 @@ function convertirProducto(producto: Awaited<ReturnType<typeof catalogo.obtener>
   nombre: string;
   tamanio: string | null;
   gramosCafe: number | null;
-  variedad: string | null;
+  variedad: { nombre: string; descripcion: string } | null;
   precio: number;
 } {
   return {
@@ -52,7 +52,16 @@ function convertirProducto(producto: Awaited<ReturnType<typeof catalogo.obtener>
     nombre: producto.nombre,
     tamanio: producto.tamano,
     gramosCafe: producto.gramos,
-    variedad: producto.variedad,
+    variedad: producto.variedad ? {
+      nombre: producto.variedad,
+      descripcion: descripcionesOrigen[producto.variedad] ?? 'Café de origen seleccionado por la cafetería.',
+    } : null,
     precio: producto.precio,
   };
 }
+
+const descripcionesOrigen: Record<string, string> = {
+  Brasil: 'Perfil dulce y equilibrado, con notas de chocolate.',
+  Colombia: 'Perfil balanceado y aromático, con acidez media.',
+  Etiopía: 'Perfil floral y frutal, con acidez brillante.',
+};
