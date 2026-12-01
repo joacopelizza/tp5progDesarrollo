@@ -19,4 +19,5 @@
 - [ ] **T8 — Entrega:** migrar funcionales y seguridad, E2E, codegen, Docker,
   documentación de seguridad y comparación REST/GraphQL, bitácora honesta y
   README.
+  - [ ] Añadir mutaciones de reset/seed sólo al esquema de prueba.
 

@@ -13,6 +13,8 @@
   consulta SQL parametrizada. No basta con cortar filas después de leerlas.
 - El resolver de catálogo pasa el límite de GraphQL a `catalogo.listar`; el
   límite por defecto es 50 y queda parametrizado junto con los filtros.
+- El SDL de pruebas extiende `Mutation` con `resetear` y `sembrar` sólo bajo
+  `NODE_ENV=test`; las operaciones limpian y cargan la base de pruebas.
 - El límite del cuerpo HTTP es 100 KB; batching se desactiva o se limita a cinco
   operaciones. Producción desactiva introspección, Sandbox y sugerencias.
 - Frontend: todas las llamadas GraphQL pasan por `public/js/graphql.js`, con
