@@ -35,6 +35,18 @@ describe('Protecciones HTTP GraphQL', () => {
     assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'TOO_MANY_REQUESTS');
   });
 
+  it('CA-12: pondera el costo por listas anidadas aunque el documento tenga pocos campos', async () => {
+    const lista = `pedidos(limit: 50) {
+      items { cantidad subtotal producto { id nombre precio descripcion tamanio variedad { nombre descripcion } } }
+    }`;
+    const respuesta = await request(app).post('/graphql').send({
+      query: `query ListasCostosas { primera: ${lista} segunda: ${lista} }`,
+    });
+
+    assert.ok(respuesta.status >= 400);
+    assert.equal(respuesta.body.errors?.[0]?.extensions?.code, 'TOO_MANY_REQUESTS');
+  });
+
   it('CA-13: no permite pedir más de 50 elementos en una lista paginada', async () => {
     const respuesta = await request(app).post('/graphql').send({
       query: 'query LimiteExcesivo { pedidos(limit: 51) { id } }',
