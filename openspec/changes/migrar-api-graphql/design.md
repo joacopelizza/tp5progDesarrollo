@@ -66,7 +66,8 @@
   módulo cliente hace `fetch`, usa variables, revisa `errors` y conserva estado.
 - **CA-16:** Dado personal de barra, cuando abre `barra.html`, entonces ve
   pendientes/en preparación en una consulta y puede avanzar estados; refresca
-  cada 10 segundos.
+  cada 10 segundos. Tras una mutación exitosa, espera su respuesta, vuelve a
+  consultar la cola y retira de ella los pedidos que pasaron a `LISTO`.
 
 ## Errores
 
