@@ -204,6 +204,11 @@ export type QueryReportePorOrigenArgs = {
   hasta?: InputMaybe<Scalars['String']['input']>;
 };
 
+
+export type QueryResenasArgs = {
+  limit?: InputMaybe<Scalars['Int']['input']>;
+};
+
 export type ReporteOrigen = {
   __typename?: 'ReporteOrigen';
   facturado: Scalars['Int']['output'];
@@ -418,7 +423,7 @@ export type QueryResolvers<ContextType = ContextoGraphQL, ParentType extends Res
   producto?: Resolver<Maybe<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductoArgs, 'id'>>;
   productos?: Resolver<Array<ResolversTypes['Producto']>, ParentType, ContextType, RequireFields<QueryProductosArgs, 'limit'>>;
   reportePorOrigen?: Resolver<Array<ResolversTypes['ReporteOrigen']>, ParentType, ContextType, Partial<QueryReportePorOrigenArgs>>;
-  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType>;
+  resenas?: Resolver<Array<ResolversTypes['Resena']>, ParentType, ContextType, RequireFields<QueryResenasArgs, 'limit'>>;
   usuarios?: Resolver<Array<ResolversTypes['Usuario']>, ParentType, ContextType>;
   yo?: Resolver<Maybe<ResolversTypes['Usuario']>, ParentType, ContextType>;
 };

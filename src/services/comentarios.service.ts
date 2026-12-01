@@ -1,4 +1,5 @@
 import * as db from '../db';
+import type { QueryResult, QueryResultRow } from 'pg';
 import type { Comentario } from '../tipos';
 import { crearErrorHttp } from '../validacion';
 
@@ -9,6 +10,10 @@ export interface NuevoComentario {
   autor: string;
   texto: string;
   calificacion: number;
+}
+
+export interface ConsultaListaResenas {
+  <T extends QueryResultRow = QueryResultRow>(sql: string, parametros?: unknown[]): Promise<QueryResult<T>>;
 }
 
 /**
@@ -29,9 +34,15 @@ export interface NuevoComentario {
 
 /** Lista todos los comentarios, del más nuevo al más viejo. */
 
-export async function listar(): Promise<Comentario[]> {
-  const { rows } = await db.query<Comentario>(
-    'SELECT * FROM comentarios ORDER BY id DESC'
+export async function listar(limite = 50): Promise<Comentario[]> {
+  return listarConConsulta(db.query, limite);
+}
+
+export async function listarConConsulta(consulta: ConsultaListaResenas, limite = 50): Promise<Comentario[]> {
+  const limit = Number.isSafeInteger(limite) ? Math.min(Math.max(limite, 1), 50) : 50;
+  const { rows } = await consulta<Comentario>(
+    'SELECT * FROM comentarios ORDER BY id DESC LIMIT $1',
+    [limit]
   );
   return rows;
 }

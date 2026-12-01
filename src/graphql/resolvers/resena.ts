@@ -5,7 +5,7 @@ import { exigirRol } from '../autorizacion';
 import { validarResena } from '../validacion';
 
 export const queryResenas: NonNullable<Resolvers['Query']> = {
-  resenas: () => comentarios.listar(),
+  resenas: (_parent, { limit }) => comentarios.listar(limit),
 };
 
 export const resenaFields: NonNullable<Resolvers['Resena']> = {

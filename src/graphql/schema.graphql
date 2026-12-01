@@ -47,7 +47,7 @@ type Query {
   producto(id: ID!): Producto
   pedido(id: ID!): Pedido
   pedidos(mesaId: Int, estado: EstadoPedido, limit: Int = 50): [Pedido!]!
-  resenas: [Resena!]!
+  resenas(limit: Int = 50): [Resena!]!
   reportePorOrigen(desde: String, hasta: String): [ReporteOrigen!]!
   usuarios: [Usuario!]!
   yo: Usuario
