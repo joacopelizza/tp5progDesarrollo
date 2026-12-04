@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cola de barra · Cafetería Origen</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <main class="wrap section">
+    <header class="section-head">
+      <p class="eyebrow">Cafetería Origen</p>
+      <h1>Cola de la barra</h1>
+      <p id="estado-sesion-barra" aria-live="polite">Comprobando sesión…</p>
+    </header>
+    <form id="login-barra" class="card form-card" hidden>
+      <label class="field"><span>Usuario</span><input id="usuario-barra" autocomplete="username" required></label>
+      <label class="field"><span>Contraseña</span><input id="contrasena-barra" type="password" autocomplete="current-password" required></label>
+      <button class="btn btn-primary" type="submit">Iniciar sesión</button>
+      <p id="error-barra" class="form-feedback" aria-live="polite"></p>
+    </form>
+    <section id="cola-pedidos" aria-live="polite"></section>
+  </main>
+  <script src="/js/graphql.js"></script>
+  <script src="/js/barra.js"></script>
+</body>
+</html>
