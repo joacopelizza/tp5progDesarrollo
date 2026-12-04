@@ -66,28 +66,24 @@ docker compose restart app
 
 ### Correr los tests
 
-Hay **dos baterías**, y conviene entender la diferencia:
+Comandos vigentes para esta rama GraphQL:
 
-| Comando | Qué mide | Al empezar | Al terminar |
-|---|---|---|---|
-| `npm test` | **Funcional**: el negocio (catálogo, pedidos, login, reportes) | ✔ en verde | ✔ en verde |
-| `npm run test:seguridad` | **Seguridad**: comprueba que las fallas estén corregidas | ✘ en rojo | ✔ en verde |
-| `npm run test:todo` | Las dos juntas | — | — |
+| Comando | Qué mide |
+|---|---|
+| `npm test` | Unitarios, resolvers e integración GraphQL automatizados |
+| `npm run test:seguridad` | Controles de seguridad GraphQL y TP4 |
+| `npm run test:e2e` | Recorridos del sitio y la cola contra Docker |
 
 ```bash
-docker compose exec app npm test              # tests funcionales
-docker compose exec app npm run test:seguridad # batería de seguridad
-docker compose exec app npm run test:todo      # todo junto
+npm test
+npm run test:seguridad
+npm run test:e2e
 ```
 
-> **La batería funcional** describe el comportamiento del negocio. Debe quedar
-> **en verde antes de las correcciones y en verde después** (los helpers ya
-> buscan el token anti-CSRF si existe, así que el token no los rompe).
->
-> **La batería de seguridad** (`tests/seguridad*.test.ts`) es la que comprueba que
-> las vulnerabilidades estén **solucionadas**: al principio falla casi entera,
-> porque el proyecto es vulnerable a propósito. Cada test que falla dice **qué
-> corregir y en qué archivo**. Es la **rúbrica automática** del práctico.
+Las suites funcionales REST originales se conservan como referencia, pero aún
+no están migradas: sus llamadas apuntan a rutas que esta rama retiró. No usar
+`npm run test:todo` como evidencia de la migración hasta completar ese trabajo.
+Las pruebas GraphQL ejecutables están en `tests/graphql.*.test.ts`.
 
 ### Correr la checklist de seguridad
 
@@ -177,6 +173,59 @@ mutation CrearPedido($input: NuevoPedidoInput!) {
 { "input": { "mesaId": 4, "items": [{ "productoId": "5", "cantidad": 2 }] } }
 ```
 
+### Operaciones del contrato
+
+Todas las operaciones llevan nombre y se envían como `POST /graphql` con
+`Content-Type: application/json`. Los valores dinámicos viajan en `variables`;
+no se concatenan al documento GraphQL. Los límites de listas son de 50 filas
+como máximo.
+
+Consultas disponibles:
+
+```graphql
+query Productos($filtro: FiltroProductos, $limit: Int) {
+  productos(filtro: $filtro, limit: $limit) { id tipo nombre precio variedad { nombre descripcion } }
+}
+
+query Producto($id: ID!) { producto(id: $id) { id nombre precio } }
+query Pedido($id: ID!) { pedido(id: $id) { id estado total creadoEn items { cantidad subtotal producto { id nombre precio } } mesa { numero } } }
+query Pedidos($mesaId: Int, $estado: EstadoPedido, $limit: Int) { pedidos(mesaId: $mesaId, estado: $estado, limit: $limit) { id estado total creadoEn mesa { numero } } }
+query Resenas($limit: Int) { resenas(limit: $limit) { id autor texto puntaje creadaEn } }
+query ReportePorOrigen($desde: String, $hasta: String) { reportePorOrigen(desde: $desde, hasta: $hasta) { origen unidades facturado pedidos } }
+query Usuarios($limit: Int) { usuarios(limit: $limit) { id usuario rol } }
+query Yo { yo { id usuario rol } }
+```
+
+Mutaciones disponibles:
+
+```graphql
+mutation Login($usuario: String!, $contrasena: String!) { login(usuario: $usuario, contrasena: $contrasena) { id usuario rol } }
+mutation Logout { logout }
+mutation CrearPedido($input: NuevoPedidoInput!) { crearPedido(input: $input) { id estado total mesa { numero } } }
+mutation CambiarEstadoPedido($id: ID!, $estado: EstadoPedido!) { cambiarEstadoPedido(id: $id, estado: $estado) { id estado } }
+mutation CrearResena($texto: String!, $puntaje: Int!) { crearResena(texto: $texto, puntaje: $puntaje) { id autor texto puntaje creadaEn } }
+mutation CambiarRol($usuarioId: ID!, $rol: Rol!) { cambiarRol(usuarioId: $usuarioId, rol: $rol) { id usuario rol } }
+mutation ProbarConexion($host: String!) { probarConexion(host: $host) }
+mutation CrearProducto($input: ProductoInput!) { crearProducto(input: $input) { id nombre precio } }
+mutation ActualizarProducto($id: ID!, $input: ProductoInput!) { actualizarProducto(id: $id, input: $input) { id nombre precio } }
+mutation EliminarProducto($id: ID!) { eliminarProducto(id: $id) { id nombre } }
+mutation CambiarContrasena($nueva: String!) { cambiarContrasena(nueva: $nueva) { id usuario rol } }
+```
+
+Las entradas de cada operación se pasan como variables JSON. Por ejemplo,
+`CrearPedido` usa `{"input":{"mesaId":4,"items":[{"productoId":"5","cantidad":2}]}}`.
+Las operaciones de producto administrativo reciben `ProductoInput` con
+`nombre`, `tipo`, `origen`, `tamanio`, `gramosCafe`, `precioBase`,
+`precioPorGramo` y `descripcion`. `CambiarEstadoPedido` usa los estados
+`PENDIENTE`, `EN_PREPARACION`, `LISTO`, `ENTREGADO` o `CANCELADO`.
+
+Los errores de dominio esperados usan `BAD_USER_INPUT`, `NOT_FOUND`,
+`UNAUTHENTICATED`, `FORBIDDEN` o `TOO_MANY_REQUESTS` en
+`errors[].extensions.code`. `reportePorOrigen`, `usuarios`, `cambiarRol`,
+`probarConexion` y las mutaciones de administración de productos requieren
+rol `ADMIN`; las operaciones de pedidos de personal requieren sesión y rol
+autorizado. `resetear` y `sembrar` sólo existen en el esquema `NODE_ENV=test`.
+
 Los errores de negocio se leen en `errors[].extensions.code`. Las operaciones
 administrativas controlan permisos en sus resolvers y los campos de relaciones
 sensibles verifican el rol de manera independiente.
@@ -214,7 +263,7 @@ El catálogo son **20 productos**: 9 espressos + 9 filtrados + 2 de pastelería.
 Están alineadas con las planillas de seguridad del apunte y con OWASP Top 10.
 La tabla conserva el inventario de la consigna y describe el punto de partida,
 no el estado corregido de esta copia. El **inventario detallado** está en
-[`VULNERABILIDADES.md`](VULNERABILIDADES.md).
+[`VULNERABILIDADES.md`](docs/VULNERABILIDADES.md).
 
 | # | Falla | Dónde | Control del checklist |
 |---|---|---|---|
@@ -246,15 +295,15 @@ no el estado corregido de esta copia. El **inventario detallado** está en
 Los detalle de cada falla, cómo observarlas **sin automatizar** y cómo
 corregirlas están en:
 
-- **[`VULNERABILIDADES.md`](VULNERABILIDADES.md)** — **catálogo completo** con la
+- **[`VULNERABILIDADES.md`](docs/VULNERABILIDADES.md)** — **catálogo completo** con la
   ubicación exacta (archivo y línea) de las 28 fallas, por qué ocurre cada una,
   cómo se observa a mano y qué control del checklist cubre.
-- **[`GUIA-PRACTICA.md`](GUIA-PRACTICA.md)** — para los alumnos.
+- **[`GUIA-PRACTICA.md`](docs/GUIA-PRACTICA.md)** — para los alumnos.
 
 
 Cada falla de la tabla tiene además **un test que la detecta** en
 `npm run test:seguridad`. El mapeo falla → test está en
-[`VULNERABILIDADES.md`](VULNERABILIDADES.md) (columna *Test que la detecta*).
+[`VULNERABILIDADES.md`](docs/VULNERABILIDADES.md) (columna *Test que la detecta*).
 
 ---
 

@@ -10,6 +10,10 @@ if (existsSync('.env')) {
   }
 }
 
+// El Compose base publica APP_PORT. Al ejecutar E2E, fijarlo al mismo puerto
+// que usa baseURL para que el override no sume una segunda publicación.
+process.env.APP_PORT = process.env.E2E_APP_PORT || '8081';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
